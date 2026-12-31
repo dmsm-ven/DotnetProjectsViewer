@@ -22,7 +22,7 @@ public sealed record ProjectInfo(
             {
                 true => "ReadyToRun: On",
                 false => "ReadyToRun: Off",
-                _ => "ReadyToRun: Not set"
+                _ => "ReadyToRun"
             };
 
             return string.IsNullOrWhiteSpace(RuntimeIdentifier)
