@@ -1,0 +1,234 @@
+using System.IO;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using DotnetProjectsViewer.Models;
+
+namespace DotnetProjectsViewer.Services;
+
+public sealed class SolutionScanner
+{
+    private static readonly HashSet<string> ExcludedDirectories = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "bin", "obj", ".git", ".vs", "node_modules", "packages"
+    };
+
+    private static readonly Regex SlnProjectRegex = new(
+        "^Project\\(\"[^\"]+\"\\)\\s*=\\s*\"(?<name>[^\"]+)\",\\s*\"(?<path>[^\"]+\\.csproj)\"",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.Multiline);
+
+    public async Task<IReadOnlyList<SolutionInfo>> ScanRootAsync(
+        string rootPath,
+        IProgress<ScanProgress>? progress = null,
+        int alreadyFound = 0,
+        CancellationToken cancellationToken = default)
+    {
+        string[] solutionPaths = await Task.Run(
+            () => FindSolutions(rootPath, cancellationToken).ToArray(),
+            cancellationToken);
+
+        var results = new List<SolutionInfo>();
+        int total = solutionPaths.Length;
+
+        progress?.Report(new ScanProgress(
+            total == 0 ? "No solution files found." : $"Found {total} solution file(s).",
+            0, total, alreadyFound));
+
+        for (int index = 0; index < solutionPaths.Length; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            string solutionPath = solutionPaths[index];
+            IReadOnlyList<string> projectPaths = await Task.Run(
+                () => ReadProjectPaths(solutionPath),
+                cancellationToken);
+
+            var projects = new List<ProjectInfo>();
+
+            foreach (string projectRelativePath in projectPaths)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                string projectPath = Path.GetFullPath(
+                    Path.Combine(Path.GetDirectoryName(solutionPath)!, projectRelativePath));
+
+                if (!File.Exists(projectPath) ||
+                    !string.Equals(Path.GetExtension(projectPath), ".csproj", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                projects.Add(await Task.Run(
+                    () => ReadProjectInfo(projectPath),
+                    cancellationToken));
+            }
+
+            results.Add(new SolutionInfo(
+                Path.GetFileNameWithoutExtension(solutionPath),
+                solutionPath,
+                rootPath,
+                projects));
+
+            progress?.Report(new ScanProgress(
+                $"Scanning {Path.GetFileName(solutionPath)}",
+                index + 1,
+                total,
+                alreadyFound + results.Count));
+        }
+
+        return results;
+    }
+
+    private static IEnumerable<string> FindSolutions(string rootPath, CancellationToken cancellationToken)
+    {
+        var pending = new Stack<string>();
+        pending.Push(rootPath);
+
+        while (pending.Count > 0)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            string current = pending.Pop();
+
+            string[] files;
+            try
+            {
+                files = Directory.GetFiles(current);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                continue;
+            }
+            catch (IOException)
+            {
+                continue;
+            }
+
+            foreach (string file in files)
+            {
+                string extension = Path.GetExtension(file);
+                if (extension.Equals(".sln", StringComparison.OrdinalIgnoreCase) ||
+                    extension.Equals(".slnx", StringComparison.OrdinalIgnoreCase))
+                {
+                    yield return file;
+                }
+            }
+
+            string[] directories;
+            try
+            {
+                directories = Directory.GetDirectories(current);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                continue;
+            }
+            catch (IOException)
+            {
+                continue;
+            }
+
+            foreach (string directory in directories)
+            {
+                if (!ExcludedDirectories.Contains(Path.GetFileName(directory)))
+                {
+                    pending.Push(directory);
+                }
+            }
+        }
+    }
+
+    private static IReadOnlyList<string> ReadProjectPaths(string solutionPath)
+    {
+        if (Path.GetExtension(solutionPath).Equals(".slnx", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                XDocument document = XDocument.Load(solutionPath);
+                return document.Descendants()
+                    .Where(element => element.Name.LocalName.Equals("Project", StringComparison.OrdinalIgnoreCase))
+                    .Select(element => (string?)element.Attribute("Path"))
+                    .Where(path => !string.IsNullOrWhiteSpace(path))
+                    .Cast<string>()
+                    .ToArray();
+            }
+            catch (Exception exception) when (exception is IOException or System.Xml.XmlException)
+            {
+                return [];
+            }
+        }
+
+        try
+        {
+            string content = File.ReadAllText(solutionPath);
+            return SlnProjectRegex.Matches(content)
+                .Select(match => match.Groups["path"].Value)
+                .ToArray();
+        }
+        catch (IOException)
+        {
+            return [];
+        }
+    }
+
+    private static ProjectInfo ReadProjectInfo(string projectPath)
+    {
+        string projectName = Path.GetFileNameWithoutExtension(projectPath);
+        string projectType = "Class Library";
+        string? iconPath = null;
+
+        try
+        {
+            XDocument document = XDocument.Load(projectPath);
+            XElement? projectElement = document.Root;
+            string sdk = (string?)projectElement?.Attribute("Sdk") ?? string.Empty;
+
+            string GetProperty(string name) =>
+                document.Descendants()
+                    .FirstOrDefault(element => element.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase))
+                    ?.Value.Trim() ?? string.Empty;
+
+            string useWpf = GetProperty("UseWPF");
+            string useWindowsForms = GetProperty("UseWindowsForms");
+            string outputType = GetProperty("OutputType");
+
+            if (sdk.Contains("Microsoft.NET.Sdk.Web", StringComparison.OrdinalIgnoreCase))
+            {
+                projectType = "Web";
+            }
+            else if (useWpf.Equals("true", StringComparison.OrdinalIgnoreCase))
+            {
+                projectType = "WPF";
+            }
+            else if (useWindowsForms.Equals("true", StringComparison.OrdinalIgnoreCase))
+            {
+                projectType = "Windows Forms";
+            }
+            else if (outputType.Equals("WinExe", StringComparison.OrdinalIgnoreCase))
+            {
+                projectType = "Desktop";
+            }
+            else if (outputType.Equals("Exe", StringComparison.OrdinalIgnoreCase))
+            {
+                projectType = "Console";
+            }
+
+            string configuredIcon = GetProperty("ApplicationIcon");
+            if (!string.IsNullOrWhiteSpace(configuredIcon) &&
+                !configuredIcon.Contains("$(", StringComparison.Ordinal))
+            {
+                string candidate = Path.GetFullPath(
+                    Path.Combine(Path.GetDirectoryName(projectPath)!, configuredIcon));
+
+                if (File.Exists(candidate))
+                {
+                    iconPath = candidate;
+                }
+            }
+        }
+        catch (Exception exception) when (exception is IOException or System.Xml.XmlException or UnauthorizedAccessException)
+        {
+            projectType = "Unknown";
+        }
+
+        return new ProjectInfo(projectName, projectPath, projectType, iconPath);
+    }
+}
