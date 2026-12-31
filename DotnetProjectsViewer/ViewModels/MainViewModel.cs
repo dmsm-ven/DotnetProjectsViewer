@@ -223,11 +223,30 @@ public partial class MainViewModel(
         var progress = new Progress<(int Index, GitStatusInfo Status)>(update =>
         {
             SolutionInfo solution = Solutions[update.Index];
-            Solutions[update.Index] = solution with
+            SolutionInfo updatedSolution = solution with
             {
                 GitStatus = update.Status,
                 IsGitStatusLoading = false
             };
+            Solutions[update.Index] = updatedSolution;
+
+            int filteredIndex = -1;
+            for (int index = 0; index < FilteredSolutions.Count; index++)
+            {
+                if (string.Equals(
+                        FilteredSolutions[index].Path,
+                        updatedSolution.Path,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    filteredIndex = index;
+                    break;
+                }
+            }
+
+            if (filteredIndex >= 0)
+            {
+                FilteredSolutions[filteredIndex] = updatedSolution;
+            }
 
             completed++;
             ScanProgress = 80 + completed * 20d / Solutions.Count;
