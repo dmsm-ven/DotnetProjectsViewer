@@ -410,19 +410,10 @@
                                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                                 <Path Width="13" Height="13" Margin="0,0,5,0" Stretch="Uniform"
                                                                       Fill="White" Data="{StaticResource GitHubMarkGeometry}" />
-                                                                <ui:ProgressRing Width="13" Height="13" Margin="0,0,5,0"
-                                                                                 IsIndeterminate="True">
-                                                                    <ui:ProgressRing.Style>
-                                                                        <Style TargetType="ui:ProgressRing">
-                                                                            <Setter Property="Visibility" Value="Collapsed" />
-                                                                            <Style.Triggers>
-                                                                                <DataTrigger Binding="{Binding IsGitStatusLoading}" Value="True">
-                                                                                    <Setter Property="Visibility" Value="Visible" />
-                                                                                </DataTrigger>
-                                                                            </Style.Triggers>
-                                                                        </Style>
-                                                                    </ui:ProgressRing.Style>
-                                                                </ui:ProgressRing>
+                                                                <ui:ProgressRing Width="15" Height="15" Margin="0,0,5,0"
+                                                                                 IsIndeterminate="True"
+                                                                                 Visibility="{Binding IsGitStatusLoading, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                                                 ToolTip="Checking GitHub status..." />
                                                                 <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="White"
                                                                            Text="{Binding GitStatus.Display}" />
                                                             </StackPanel>
