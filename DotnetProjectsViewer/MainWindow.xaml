@@ -104,23 +104,25 @@
                                                 <Border Padding="7,3" CornerRadius="4" Margin="0,0,6,0">
                                                     <Border.Style>
                                                         <Style TargetType="Border">
-                                                            <Setter Property="Background" Value="#FFFFE0B2" />
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                            <Setter Property="Background" Value="#FFB45309" />
                                                             <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding HasWpfProject}" Value="False">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
                                                                 <DataTrigger Binding="{Binding BuildSettingsIsGreen}" Value="True">
-                                                                    <Setter Property="Background" Value="#FFDDF2DF" />
+                                                                    <Setter Property="Background" Value="#FF72996A" />
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
                                                     </Border.Style>
                                                     <TextBlock FontSize="10" FontWeight="SemiBold"
+                                                               Foreground="#FFFFFFFF"
                                                                Text="{Binding BuildSettingsDisplay}">
                                                         <TextBlock.Style>
                                                             <Style TargetType="TextBlock">
-                                                                <Setter Property="Foreground" Value="#FFB45309" />
+                                                                <Setter Property="Foreground" Value="#FFFFFFFF" />
                                                                 <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding BuildSettingsIsGreen}" Value="True">
-                                                                        <Setter Property="Foreground" Value="#FF228B22" />
-                                                                    </DataTrigger>
                                                                     <DataTrigger Binding="{Binding HasUnsetReadyToRun}" Value="True">
                                                                         <Setter Property="TextDecorations" Value="Strikethrough" />
                                                                     </DataTrigger>
@@ -128,6 +130,21 @@
                                                             </Style>
                                                         </TextBlock.Style>
                                                     </TextBlock>
+                                                </Border>
+                                                <Border Padding="7,3" CornerRadius="4" Margin="0,0,6,0">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="#FFB45309" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsLatestDotnet}" Value="True">
+                                                                    <Setter Property="Background" Value="#FF72996A" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock FontSize="10" FontWeight="SemiBold"
+                                                               Foreground="#FFFFFFFF"
+                                                               Text="{Binding DotnetVersionDisplay}" />
                                                 </Border>
                                                 <Border Padding="7,3" CornerRadius="4" Margin="0,0,8,0">
                                                     <Border.Style>
