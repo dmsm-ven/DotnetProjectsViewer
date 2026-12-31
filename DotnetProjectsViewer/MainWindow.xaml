@@ -31,6 +31,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
@@ -78,14 +79,38 @@
                             </Style>
                         </ui:Button.Style>
                     </ui:Button>
-                    <ui:Button MinWidth="130"
-                               Height="36"
-                               Padding="12,0"
-                               Margin="0,0,8,0"
-                               VerticalAlignment="Top"
-                               Appearance="Secondary"
-                               Content="{Binding GitHubButtonText}"
-                               Click="ConnectGitHub_Click" />
+                    <ui:Button Width="38" Height="38" Padding="0" Margin="0,0,8,0"
+                               VerticalAlignment="Top" Appearance="Secondary" ToolTip="GitHub account">
+                        <TextBlock Text="GH" FontSize="12" FontWeight="Bold" />
+                        <ui:Button.ContextMenu>
+                            <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                <MenuItem Header="Sign in" Click="SignInGitHub_Click">
+                                    <MenuItem.Style>
+                                        <Style TargetType="MenuItem">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsGitHubConnected}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </MenuItem.Style>
+                                </MenuItem>
+                                <MenuItem Header="Sign out" Click="SignOutGitHub_Click">
+                                    <MenuItem.Style>
+                                        <Style TargetType="MenuItem">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsGitHubConnected}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </MenuItem.Style>
+                                </MenuItem>
+                            </ContextMenu>
+                        </ui:Button.ContextMenu>
+                    </ui:Button>
                     <ui:Button MinWidth="150"
                                Height="36"
                                Padding="14,0"
@@ -170,7 +195,16 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-            <Grid Grid.Row="2" Margin="0,14,0,16">
+            <StackPanel Grid.Row="2" Margin="0,8,0,0">
+                <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           Text="{Binding StatusMessage}"
+                           Visibility="{Binding IsScanning, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                <ProgressBar Height="4" Margin="0,5,0,0" Minimum="0" Maximum="100"
+                             Value="{Binding ScanProgress}" IsIndeterminate="{Binding IsProgressIndeterminate}"
+                             Visibility="{Binding IsScanning, Converter={StaticResource BooleanToVisibilityConverter}}" />
+            </StackPanel>
+
+            <Grid Grid.Row="3" Margin="0,14,0,16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -370,8 +404,12 @@
                                                             </Style>
                                                         </Border.Style>
                                                         <ui:Badge Background="Transparent" Foreground="White" Padding="0">
-                                                            <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="White"
-                                                                       Text="{Binding GitStatus.Display}" />
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <TextBlock Text="GH" FontSize="9" FontWeight="Bold" Margin="0,0,5,0"
+                                                                           Foreground="White" VerticalAlignment="Center" />
+                                                                <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="White"
+                                                                           Text="{Binding GitStatus.Display}" />
+                                                            </StackPanel>
                                                         </ui:Badge>
                                                     </Border>
 
