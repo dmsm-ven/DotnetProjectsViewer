@@ -398,7 +398,7 @@
                                                                 <Setter Property="Background" Value="#FFE87500" />
                                                                 <Style.Triggers>
                                                                     <DataTrigger Binding="{Binding GitStatus.IsSuccess}" Value="True">
-                                                                        <Setter Property="Background" Value="#FF2E7D32" />
+                                                                        <Setter Property="Background" Value="#FF72996A" />
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>
