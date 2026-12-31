@@ -14,14 +14,18 @@ public partial class App : Application
 
     private IHost? _host;
     private Mutex? _instanceMutex;
+    private bool _ownsMutex;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
-        _instanceMutex = new Mutex(initiallyOwned: true, name: MutexName, createdNew: out bool isFirstInstance);
+        _instanceMutex = new Mutex(
+            initiallyOwned: true,
+            name: MutexName,
+            createdNew: out _ownsMutex);
 
-        if (!isFirstInstance)
+        if (!_ownsMutex)
         {
             MessageBox.Show(
                 "DotnetProjectsViewer is already running.",
@@ -40,6 +44,7 @@ public partial class App : Application
                 {
                     services.AddSingleton<AppPaths>();
                     services.AddSingleton<DatabaseInitializer>();
+                    services.AddHttpClient<DotnetVersionService>();
                     services.AddSingleton<MainViewModel>();
                     services.AddSingleton<MainWindow>();
                 })
@@ -79,7 +84,11 @@ public partial class App : Application
 
         if (_instanceMutex is not null)
         {
-            _instanceMutex.ReleaseMutex();
+            if (_ownsMutex)
+            {
+                _instanceMutex.ReleaseMutex();
+            }
+
             _instanceMutex.Dispose();
         }
 
