@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.IO;
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DotnetProjectsViewer.Models;
 using DotnetProjectsViewer.Services;
@@ -36,8 +37,12 @@ public partial class MainViewModel(
 
     public ObservableCollection<RootSummary> RootSummaries { get; } = [];
     public ObservableCollection<SolutionInfo> Solutions { get; } = [];
+    public ObservableCollection<SolutionInfo> FilteredSolutions { get; } = [];
+    public ObservableCollection<BadgeFilterGroup> BadgeFilterGroups { get; } = [];
 
     public int TotalSolutionCount => Solutions.Count;
+
+    public int FilteredSolutionCount => FilteredSolutions.Count;
 
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
@@ -116,6 +121,8 @@ public partial class MainViewModel(
         IsScanning = true;
         ScanProgress = 0;
         Solutions.Clear();
+        FilteredSolutions.Clear();
+        BadgeFilterGroups.Clear();
         RootSummaries.Clear();
         StatusMessage = "Searching for solution files...";
 
@@ -158,16 +165,115 @@ public partial class MainViewModel(
                 ScanProgress = roots.Count == 0 ? 100 : completedRoots * 100d / roots.Count;
             }
 
+            RebuildBadgeFilters();
             StatusMessage = $"Scan completed. Found {Solutions.Count} solution(s) in {roots.Count} root folder(s).";
             OnPropertyChanged(nameof(TotalSolutionCount));
         }
         catch (OperationCanceledException)
         {
             StatusMessage = "Scan cancelled.";
+            RebuildBadgeFilters();
         }
         finally
         {
             IsScanning = false;
         }
+    }
+
+    private void RebuildBadgeFilters()
+    {
+        BadgeFilterGroups.Clear();
+
+        BadgeFilterOption allOption = new("All / ClearFilter", "All", true);
+        allOption.PropertyChanged += OnBadgeFilterChanged;
+        BadgeFilterGroups.Add(new BadgeFilterGroup("All", [allOption]));
+
+        foreach (IGrouping<string, string> category in Solutions
+                     .SelectMany(solution => solution.FilterTags)
+                     .Distinct(StringComparer.OrdinalIgnoreCase)
+                     .Select(tag => new
+                     {
+                         Tag = tag,
+                         Category = tag.StartsWith(".NET ", StringComparison.OrdinalIgnoreCase)
+                             ? ".NET"
+                             : tag.StartsWith("ReadyToRun ", StringComparison.OrdinalIgnoreCase)
+                                 ? "ReadyToRun"
+                                 : "Solution format"
+                     })
+                     .GroupBy(item => item.Category, item => item.Tag)
+                     .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase))
+        {
+            BadgeFilterOption[] options = category
+                .OrderBy(tag => tag, StringComparer.OrdinalIgnoreCase)
+                .Select(tag =>
+                {
+                    BadgeFilterOption option = new(tag, category.Key);
+                    option.PropertyChanged += OnBadgeFilterChanged;
+                    return option;
+                })
+                .ToArray();
+
+            BadgeFilterGroups.Add(new BadgeFilterGroup(category.Key, options));
+        }
+
+        ApplyBadgeFilters();
+    }
+
+    private void OnBadgeFilterChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(BadgeFilterOption.IsSelected) ||
+            sender is not BadgeFilterOption changedOption)
+        {
+            return;
+        }
+
+        BadgeFilterOption allOption = BadgeFilterGroups
+            .SelectMany(group => group.Options)
+            .First(option => option.Category == "All");
+
+        if (changedOption.Category == "All" && changedOption.IsSelected)
+        {
+            foreach (BadgeFilterOption option in BadgeFilterGroups
+                         .SelectMany(group => group.Options)
+                         .Where(option => option.Category != "All"))
+            {
+                option.IsSelected = false;
+            }
+        }
+        else if (changedOption.Category != "All" && changedOption.IsSelected)
+        {
+            allOption.IsSelected = false;
+        }
+        else if (changedOption.Category != "All" &&
+                 !BadgeFilterGroups.SelectMany(group => group.Options)
+                     .Any(option => option.Category != "All" && option.IsSelected))
+        {
+            allOption.IsSelected = true;
+        }
+
+        ApplyBadgeFilters();
+    }
+
+    private void ApplyBadgeFilters()
+    {
+        string[] selectedTags = BadgeFilterGroups
+            .SelectMany(group => group.Options)
+            .Where(option => option.Category != "All" && option.IsSelected)
+            .Select(option => option.Name)
+            .ToArray();
+
+        FilteredSolutions.Clear();
+
+        IEnumerable<SolutionInfo> matchingSolutions = selectedTags.Length == 0
+            ? Solutions
+            : Solutions.Where(solution => selectedTags.Any(tag =>
+                solution.FilterTags.Contains(tag, StringComparer.OrdinalIgnoreCase)));
+
+        foreach (SolutionInfo solution in matchingSolutions)
+        {
+            FilteredSolutions.Add(solution);
+        }
+
+        OnPropertyChanged(nameof(FilteredSolutionCount));
     }
 }
