@@ -50,7 +50,7 @@ public partial class MainViewModel(
         {
             DotnetVersionInfo version = await dotnetVersionService.GetLatestAsync(cancellationToken);
             _latestMajorVersion = version.MajorVersion;
-            LatestDotnetVersion = $".NET {version.ChannelVersion}";
+            LatestDotnetVersion = $".NET {version.MajorVersion}";
             LatestDotnetCheckedAt = $"Checked: {version.RetrievedAtUtc.ToLocalTime():g}";
 
             IReadOnlyList<ScanRoot> roots = await scanRootService.GetAllAsync(cancellationToken);
