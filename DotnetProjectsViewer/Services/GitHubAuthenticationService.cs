@@ -190,6 +190,11 @@ public sealed class GitHubAuthenticationService(
 
         if (!response.IsSuccessStatusCode)
         {
+            if (response.StatusCode is System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.Unauthorized)
+            {
+                DeleteStoredCredentials();
+            }
+
             return null;
         }
 
