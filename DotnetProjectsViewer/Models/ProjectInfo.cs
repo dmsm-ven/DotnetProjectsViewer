@@ -4,4 +4,6 @@ public sealed record ProjectInfo(
     string Name,
     string Path,
     string Type,
-    string? IconPath);
+    string? IconPath,
+    IReadOnlyList<string> TargetFrameworks,
+    bool IsLatestDotnet);
