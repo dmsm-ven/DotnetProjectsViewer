@@ -27,7 +27,7 @@ public sealed record SolutionInfo(
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
 
-            return versions.Length == 0 ? " .NET version not specified" : string.Join(" / ", versions);
+            return versions.Length == 0 ? ".NET version not specified" : string.Join(" / ", versions);
         }
     }
 
@@ -46,7 +46,7 @@ public sealed record SolutionInfo(
                 .Any(identifier => identifier.Trim().Equals("win-x64", StringComparison.OrdinalIgnoreCase)));
 
     public bool HasUnsetReadyToRun => HasWpfProject &&
-        WpfProjects.Any(project => project.PublishReadyToRun is null);
+        WpfProjects.All(project => project.PublishReadyToRun is null);
 
     public string BuildSettingsDisplay
     {
@@ -78,6 +78,15 @@ public sealed record SolutionInfo(
             char.IsDigit(framework[3]))
         {
             string version = framework[3..];
+            if (!version.Contains('.') && version.Length >= 2 && version[0] == '4')
+            {
+                version = version.Length == 2
+                    ? $"4.{version[1]}"
+                    : $"4.{version[1]}.{version[2..]}";
+
+                return $".NET Framework {version}";
+            }
+
             int separatorIndex = version.IndexOf('.');
             if (separatorIndex >= 0)
             {
