@@ -4,6 +4,7 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Assets/PlaceholderIcons.xaml" />
                 <ui:ThemesDictionary Theme="Light"
                                      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" />
                 <ui:ControlsDictionary
