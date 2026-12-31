@@ -6,6 +6,10 @@ public sealed record SolutionInfo(
     string RootPath,
     IReadOnlyList<ProjectInfo> Projects)
 {
+    private IReadOnlyList<ProjectInfo> WpfProjects => Projects
+        .Where(project => project.Type.Equals("WPF", StringComparison.OrdinalIgnoreCase))
+        .ToArray();
+
     public string? IconPath => Projects
         .Select(project => project.IconPath)
         .FirstOrDefault(iconPath => !string.IsNullOrWhiteSpace(iconPath));
@@ -13,30 +17,76 @@ public sealed record SolutionInfo(
     public bool IsLatestDotnet => Projects.Count > 0 &&
         Projects.All(project => project.IsLatestDotnet);
 
+    public string DotnetVersionDisplay
+    {
+        get
+        {
+            string[] versions = Projects
+                .SelectMany(project => project.TargetFrameworks)
+                .Select(FormatTargetFramework)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            return versions.Length == 0 ? " .NET version not specified" : string.Join(" / ", versions);
+        }
+    }
+
     public string SolutionFormat =>
         System.IO.Path.GetExtension(Path).Equals(".slnx", StringComparison.OrdinalIgnoreCase)
             ? "SLNX"
             : "SLN";
 
-    public bool BuildSettingsIsGreen => Projects.Count > 0 &&
-        Projects.All(project =>
+    public bool HasWpfProject => WpfProjects.Count > 0;
+
+    public bool BuildSettingsIsGreen => HasWpfProject &&
+        WpfProjects.All(project =>
             project.PublishReadyToRun == true &&
             !string.IsNullOrWhiteSpace(project.RuntimeIdentifier) &&
             project.RuntimeIdentifier.Split(';', StringSplitOptions.RemoveEmptyEntries)
                 .Any(identifier => identifier.Trim().Equals("win-x64", StringComparison.OrdinalIgnoreCase)));
 
-    public bool HasUnsetReadyToRun => Projects.Any(project => project.PublishReadyToRun is null);
+    public bool HasUnsetReadyToRun => HasWpfProject &&
+        WpfProjects.Any(project => project.PublishReadyToRun is null);
 
     public string BuildSettingsDisplay
     {
         get
         {
-            string[] settings = Projects
+            string[] settings = WpfProjects
                 .Select(project => project.BuildSettingsDisplay)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
 
-            return settings.Length == 0 ? "Build settings not set" : string.Join(" / ", settings);
+            return settings.Length == 0 ? string.Empty : string.Join(" / ", settings);
         }
+    }
+
+    private static string FormatTargetFramework(string framework)
+    {
+        if (framework.StartsWith("netstandard", StringComparison.OrdinalIgnoreCase))
+        {
+            return $".NET Standard {framework["netstandard".Length..]}";
+        }
+
+        if (framework.StartsWith("netcoreapp", StringComparison.OrdinalIgnoreCase))
+        {
+            return $".NET Core {framework["netcoreapp".Length..]}";
+        }
+
+        if (framework.StartsWith("net", StringComparison.OrdinalIgnoreCase) &&
+            framework.Length > 3 &&
+            char.IsDigit(framework[3]))
+        {
+            string version = framework[3..];
+            int separatorIndex = version.IndexOf('.');
+            if (separatorIndex >= 0)
+            {
+                version = version[..separatorIndex];
+            }
+
+            return $".NET {version}";
+        }
+
+        return framework;
     }
 }
