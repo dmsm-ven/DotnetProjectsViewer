@@ -38,7 +38,6 @@ public partial class MainViewModel(
     [ObservableProperty]
     private bool _isGitHubConnected = gitHubAuthenticationService.HasStoredCredentials;
 
-    public string GitHubButtonText => IsGitHubConnected ? "GitHub connected" : "Connect GitHub";
 
     private int _latestMajorVersion;
 
@@ -54,6 +53,12 @@ public partial class MainViewModel(
     public Task<GitHubDeviceFlowSession> StartGitHubSignInAsync(CancellationToken cancellationToken = default) =>
         gitHubAuthenticationService.StartDeviceFlowAsync(cancellationToken);
 
+    public void SignOutFromGitHub()
+    {
+        gitHubAuthenticationService.SignOut();
+        IsGitHubConnected = false;
+    }
+
     public async Task<bool> CompleteGitHubSignInAsync(
         GitHubDeviceFlowSession session,
         CancellationToken cancellationToken = default)
@@ -61,7 +66,6 @@ public partial class MainViewModel(
         StatusMessage = "Waiting for GitHub authorization...";
         bool connected = await gitHubAuthenticationService.CompleteDeviceFlowAsync(session, cancellationToken);
         IsGitHubConnected = connected || gitHubAuthenticationService.HasStoredCredentials;
-        OnPropertyChanged(nameof(GitHubButtonText));
         return connected;
     }
 
@@ -164,7 +168,7 @@ public partial class MainViewModel(
                     int currentWeight = roots.Count == 0 || update.Total == 0
                         ? 0
                         : update.Completed * 100 / update.Total / roots.Count;
-                    ScanProgress = Math.Min(100, rootWeight + currentWeight);
+                    ScanProgress = Math.Min(80, (rootWeight + currentWeight) * 0.8);
                 });
 
                 IReadOnlyList<SolutionInfo> found = await solutionScanner.ScanRootAsync(
@@ -183,7 +187,7 @@ public partial class MainViewModel(
 
                 RootSummaries.Add(new RootSummary(root.Path, found.Count));
                 completedRoots++;
-                ScanProgress = roots.Count == 0 ? 100 : completedRoots * 100d / roots.Count;
+                ScanProgress = roots.Count == 0 ? 80 : completedRoots * 80d / roots.Count;
             }
 
             await CheckGitHubStatusesAsync(cancellationToken);
@@ -209,7 +213,8 @@ public partial class MainViewModel(
             return;
         }
 
-        IsProgressIndeterminate = true;
+        IsProgressIndeterminate = false;
+        ScanProgress = 80;
         StatusMessage = "Checking GitHub branch status...";
 
         try
@@ -220,6 +225,8 @@ public partial class MainViewModel(
                 SolutionInfo solution = Solutions[index];
                 GitStatusInfo gitStatus = await gitHubStatusService.GetStatusAsync(solution.Path, cancellationToken);
                 Solutions[index] = solution with { GitStatus = gitStatus };
+                ScanProgress = 80 + (index + 1) * 20d / Solutions.Count;
+                StatusMessage = $"Checking GitHub branch status... {index + 1}/{Solutions.Count}";
             }
         }
         finally
