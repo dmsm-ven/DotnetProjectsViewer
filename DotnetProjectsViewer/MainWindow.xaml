@@ -61,11 +61,10 @@
                                Padding="14,0"
                                Margin="0,0,8,0"
                                VerticalAlignment="Top"
-                               Appearance="Success"
-                               Icon="{ui:SymbolIcon ArrowClockwise24}"
-                               Content="Rescan now"
-                               Click="Rescan_Click"
-                               >
+                               Appearance="Primary"
+                               Icon="{ui:SymbolIcon Search24}"
+                               Content="Scan Now"
+                               Click="Rescan_Click">
                         <ui:Button.Style>
                             <Style TargetType="ui:Button">
                                 <Setter Property="IsEnabled" Value="True" />
@@ -202,7 +201,11 @@
                                                         <Border.Style>
                                                             <Style TargetType="Border">
                                                                 <Setter Property="Background" Value="#FFD71920" />
+                                                                <Setter Property="Visibility" Value="Visible" />
                                                                 <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Projects.Count}" Value="0">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                    </DataTrigger>
                                                                     <DataTrigger Binding="{Binding IsLatestDotnet}" Value="True">
                                                                         <Setter Property="Background" Value="#FF72996A" />
                                                                     </DataTrigger>
