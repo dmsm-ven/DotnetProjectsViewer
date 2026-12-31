@@ -8,11 +8,24 @@ public sealed record ProjectInfo(
     IReadOnlyList<string> TargetFrameworks,
     bool IsLatestDotnet,
     bool? PublishReadyToRun,
-    string? RuntimeIdentifier)
+    string? RuntimeIdentifier,
+    bool IsTargetFrameworkFromDirectoryBuildProps)
 {
-    public string TargetFrameworkDisplay => TargetFrameworks.Count == 0
-        ? "TFM not specified"
-        : string.Join(", ", TargetFrameworks);
+    public string TargetFrameworkDisplay
+    {
+        get
+        {
+            if (TargetFrameworks.Count == 0)
+            {
+                return "TFM not specified";
+            }
+
+            string frameworks = string.Join(", ", TargetFrameworks);
+            return IsTargetFrameworkFromDirectoryBuildProps
+                ? $"{frameworks} (from Directory.Build.props file)"
+                : frameworks;
+        }
+    }
 
     public string BuildSettingsDisplay
     {
