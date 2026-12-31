@@ -25,6 +25,8 @@ public sealed class GitHubAuthenticationService(
 
     public bool HasStoredCredentials => File.Exists(RefreshTokenPath);
 
+    public void SignOut() => DeleteStoredCredentials();
+
     public async Task<GitHubDeviceFlowSession> StartDeviceFlowAsync(
         CancellationToken cancellationToken = default)
     {
