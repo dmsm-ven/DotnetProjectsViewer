@@ -176,7 +176,6 @@ public sealed class SolutionScanner
         }
     }
 
-
     private static string? FindProjectIcon(string projectPath, string applicationIcon)
     {
         string projectDirectory = Path.GetDirectoryName(projectPath)!;
@@ -263,6 +262,7 @@ public sealed class SolutionScanner
         string projectType = "Class Library";
         string? iconPath = null;
         IReadOnlyList<string> targetFrameworks = [];
+        bool isTargetFrameworkFromDirectoryBuildProps = false;
         bool? publishReadyToRun = null;
         string? runtimeIdentifier = null;
 
@@ -272,14 +272,14 @@ public sealed class SolutionScanner
             XElement? projectElement = document.Root;
             string sdk = (string?)projectElement?.Attribute("Sdk") ?? string.Empty;
 
-            string GetProperty(string name) =>
+            string GetProjectProperty(string name) =>
                 document.Descendants()
                     .FirstOrDefault(element => element.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase))
                     ?.Value.Trim() ?? string.Empty;
 
-            string useWpf = GetProperty("UseWPF");
-            string useWindowsForms = GetProperty("UseWindowsForms");
-            string outputType = GetProperty("OutputType");
+            string useWpf = GetProjectProperty("UseWPF");
+            string useWindowsForms = GetProjectProperty("UseWindowsForms");
+            string outputType = GetProjectProperty("OutputType");
 
             if (sdk.Contains("Microsoft.NET.Sdk.Web", StringComparison.OrdinalIgnoreCase))
             {
@@ -302,10 +302,20 @@ public sealed class SolutionScanner
                 projectType = "Console";
             }
 
-            string frameworksValue = GetProperty("TargetFrameworks");
+            string frameworksValue = GetProjectProperty("TargetFrameworks");
             if (string.IsNullOrWhiteSpace(frameworksValue))
             {
-                frameworksValue = GetProperty("TargetFramework");
+                frameworksValue = GetProjectProperty("TargetFramework");
+            }
+
+            if (string.IsNullOrWhiteSpace(frameworksValue))
+            {
+                string? directoryBuildPropsPath = FindDirectoryBuildProps(projectPath);
+                if (directoryBuildPropsPath is not null)
+                {
+                    frameworksValue = GetDirectoryBuildPropsTargetFramework(directoryBuildPropsPath);
+                    isTargetFrameworkFromDirectoryBuildProps = !string.IsNullOrWhiteSpace(frameworksValue);
+                }
             }
 
             targetFrameworks = frameworksValue
@@ -313,22 +323,22 @@ public sealed class SolutionScanner
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
 
-            string readyToRunValue = GetProperty("PublishReadyToRun");
+            string readyToRunValue = GetProjectProperty("PublishReadyToRun");
             if (bool.TryParse(readyToRunValue, out bool parsedReadyToRun))
             {
                 publishReadyToRun = parsedReadyToRun;
             }
 
-            runtimeIdentifier = GetProperty("RuntimeIdentifier");
+            runtimeIdentifier = GetProjectProperty("RuntimeIdentifier");
             if (string.IsNullOrWhiteSpace(runtimeIdentifier))
             {
-                string runtimeIdentifiers = GetProperty("RuntimeIdentifiers");
+                string runtimeIdentifiers = GetProjectProperty("RuntimeIdentifiers");
                 runtimeIdentifier = string.IsNullOrWhiteSpace(runtimeIdentifiers)
                     ? null
                     : string.Join(", ", runtimeIdentifiers.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
             }
 
-            iconPath = FindProjectIcon(projectPath, GetProperty("ApplicationIcon"));
+            iconPath = FindProjectIcon(projectPath, GetProjectProperty("ApplicationIcon"));
         }
         catch (Exception exception) when (exception is IOException or System.Xml.XmlException or UnauthorizedAccessException)
         {
@@ -349,6 +359,48 @@ public sealed class SolutionScanner
             targetFrameworks,
             isLatestDotnet,
             publishReadyToRun,
-            runtimeIdentifier);
+            runtimeIdentifier,
+            isTargetFrameworkFromDirectoryBuildProps);
+    }
+
+    private static string? FindDirectoryBuildProps(string projectPath)
+    {
+        DirectoryInfo? directory = new(Path.GetDirectoryName(projectPath)!);
+
+        while (directory is not null)
+        {
+            string candidate = Path.Combine(directory.FullName, "Directory.Build.props");
+            if (File.Exists(candidate))
+            {
+                return candidate;
+            }
+
+            directory = directory.Parent;
+        }
+
+        return null;
+    }
+
+    private static string GetDirectoryBuildPropsTargetFramework(string propsPath)
+    {
+        try
+        {
+            XDocument document = XDocument.Load(propsPath);
+
+            string GetProperty(string name) =>
+                document.Descendants()
+                    .FirstOrDefault(element => element.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase))
+                    ?.Value.Trim() ?? string.Empty;
+
+            string frameworks = GetProperty("TargetFrameworks");
+            return string.IsNullOrWhiteSpace(frameworks)
+                ? GetProperty("TargetFramework")
+                : frameworks;
+        }
+        catch (Exception exception) when (
+            exception is IOException or System.Xml.XmlException or UnauthorizedAccessException)
+        {
+            return string.Empty;
+        }
     }
 }
