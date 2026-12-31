@@ -53,6 +53,15 @@ public partial class MainWindow : FluentWindow
 
     private async void ConnectGitHub_Click(object sender, RoutedEventArgs e) => await ConnectGitHub_ClickAsync();
 
+    private void GitHubMenuButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement element && element.ContextMenu is { } contextMenu)
+        {
+            contextMenu.PlacementTarget = element;
+            contextMenu.IsOpen = true;
+        }
+    }
+
     private async void SignInGitHub_Click(object sender, RoutedEventArgs e) => await ConnectGitHub_ClickAsync();
 
     private async Task ConnectGitHub_ClickAsync()
