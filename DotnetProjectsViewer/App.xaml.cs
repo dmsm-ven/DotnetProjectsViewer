@@ -1,12 +1,88 @@
-﻿using System.Configuration;
-using System.Data;
+﻿using System.Threading;
 using System.Windows;
+using DotnetProjectsViewer.Data;
+using DotnetProjectsViewer.Services;
+using DotnetProjectsViewer.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace DotnetProjectsViewer;
-/// <summary>
-/// Interaction logic for App.xaml
-/// </summary>
+
 public partial class App : Application
 {
-}
+    private const string MutexName = "Local\\DotnetProjectsViewer.SingleInstance";
 
+    private IHost? _host;
+    private Mutex? _instanceMutex;
+
+    protected override async void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        _instanceMutex = new Mutex(initiallyOwned: true, name: MutexName, createdNew: out bool isFirstInstance);
+
+        if (!isFirstInstance)
+        {
+            MessageBox.Show(
+                "DotnetProjectsViewer is already running.",
+                "DotnetProjectsViewer",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+
+            Shutdown();
+            return;
+        }
+
+        try
+        {
+            _host = Host.CreateDefaultBuilder()
+                .ConfigureServices((_, services) =>
+                {
+                    services.AddSingleton<AppPaths>();
+                    services.AddSingleton<DatabaseInitializer>();
+                    services.AddSingleton<MainViewModel>();
+                    services.AddSingleton<MainWindow>();
+                })
+                .Build();
+
+            await _host.StartAsync();
+
+            AppPaths paths = _host.Services.GetRequiredService<AppPaths>();
+            paths.EnsureDirectories();
+
+            await _host.Services
+                .GetRequiredService<DatabaseInitializer>()
+                .InitializeAsync();
+
+            MainWindow mainWindow = _host.Services.GetRequiredService<MainWindow>();
+            mainWindow.Show();
+        }
+        catch (Exception exception)
+        {
+            MessageBox.Show(
+                $"The application could not be started.\n\n{exception.Message}",
+                "Startup error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+
+            Shutdown(-1);
+        }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        if (_host is not null)
+        {
+            _host.StopAsync().GetAwaiter().GetResult();
+            _host.Dispose();
+        }
+
+        if (_instanceMutex is not null)
+        {
+            _instanceMutex.ReleaseMutex();
+            _instanceMutex.Dispose();
+        }
+
+        base.OnExit(e);
+    }
+}
