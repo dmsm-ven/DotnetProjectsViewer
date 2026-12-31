@@ -18,6 +18,15 @@ public sealed record SolutionInfo(
             ? "SLNX"
             : "SLN";
 
+    public bool BuildSettingsIsGreen => Projects.Count > 0 &&
+        Projects.All(project =>
+            project.PublishReadyToRun == true &&
+            !string.IsNullOrWhiteSpace(project.RuntimeIdentifier) &&
+            project.RuntimeIdentifier.Split(';', StringSplitOptions.RemoveEmptyEntries)
+                .Any(identifier => identifier.Trim().Equals("win-x64", StringComparison.OrdinalIgnoreCase)));
+
+    public bool HasUnsetReadyToRun => Projects.Any(project => project.PublishReadyToRun is null);
+
     public string BuildSettingsDisplay
     {
         get
