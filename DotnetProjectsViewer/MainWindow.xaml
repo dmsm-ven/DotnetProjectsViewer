@@ -62,11 +62,11 @@
                                Margin="0,0,8,0"
                                VerticalAlignment="Top"
                                Appearance="Primary"
-                               Icon="{ui:SymbolIcon Search24}"
+                               Icon="{ui:SymbolIcon ArrowClockwise24}"
                                Content="Scan Now"
                                Click="Rescan_Click">
                         <ui:Button.Style>
-                            <Style TargetType="ui:Button">
+                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
                                 <Setter Property="IsEnabled" Value="True" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsScanning}" Value="True">
@@ -203,7 +203,7 @@
                                                                 <Setter Property="Background" Value="#FFD71920" />
                                                                 <Setter Property="Visibility" Value="Visible" />
                                                                 <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding Projects.Count}" Value="0">
+                                                                    <DataTrigger Binding="{Binding HasProjects}" Value="False">
                                                                         <Setter Property="Visibility" Value="Collapsed" />
                                                                     </DataTrigger>
                                                                     <DataTrigger Binding="{Binding IsLatestDotnet}" Value="True">
