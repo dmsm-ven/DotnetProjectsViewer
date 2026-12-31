@@ -152,7 +152,7 @@
                                                             <Setter Property="Background" Value="#FFFFE0B2" />
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding SolutionFormat}" Value="SLNX">
-                                                                    <Setter Property="Background" Value="#FFCDEFD8" />
+                                                                    <Setter Property="Background" Value="#FF72996A" />
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
@@ -165,7 +165,7 @@
                                                                 <Style.Triggers>
                                                                     <DataTrigger Binding="{Binding SolutionFormat}" Value="SLNX">
                                                                         <Setter Property="Text" Value="SLNX" />
-                                                                        <Setter Property="Foreground" Value="#FF176B36" />
+                                                                        <Setter Property="Foreground" Value="#FFFFFFFF" />
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>
@@ -179,9 +179,18 @@
                                         </Grid>
                                     </Expander.Header>
                                     <StackPanel Margin="34,8,8,8">
-                                        <TextBlock Margin="0,0,0,8" FontSize="11"
-                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                   Text="{Binding Path}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" />
+                                        <DockPanel Margin="0,0,0,8" LastChildFill="True">
+                                            <Button DockPanel.Dock="Left" Width="26" Height="24" Padding="0"
+                                                    Margin="0,0,6,0" ToolTip="Reveal in File Explorer"
+                                                    Click="RevealInExplorer_Click">
+                                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8B7;"
+                                                           FontSize="14" VerticalAlignment="Center" />
+                                            </Button>
+                                            <TextBlock FontSize="11" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                       Text="{Binding Path}" TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding Path}" />
+                                        </DockPanel>
                                         <ItemsControl ItemsSource="{Binding Projects}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
