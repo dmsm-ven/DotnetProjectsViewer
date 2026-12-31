@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -95,16 +96,18 @@ public sealed class GitHubStatusService(
                 return GitStatusInfo.CheckFailed("Could not read the latest commit date.");
             }
 
+            string branchDescription = $"{local.Owner}/{local.Repository} · {local.Branch}";
+
             if (string.Equals(local.CommitSha, remoteSha, StringComparison.OrdinalIgnoreCase))
             {
-                return GitStatusInfo.UpToDate;
+                return GitStatusInfo.UpToDate with { Details = branchDescription };
             }
 
             if (remoteDate > localDate)
             {
                 return GitStatusInfo.UpdatesAvailable with
                 {
-                    Details = $"GitHub: {remoteDate.ToLocalTime():g}; local: {localDate.ToLocalTime():g}"
+                    Details = $"{branchDescription}\nGitHub: {remoteDate.ToLocalTime():g}; local: {localDate.ToLocalTime():g}"
                 };
             }
 
@@ -112,11 +115,11 @@ public sealed class GitHubStatusService(
             {
                 return GitStatusInfo.UpToDate with
                 {
-                    Details = "The local branch has a newer commit date than GitHub."
+                    Details = $"{branchDescription}\nThe local branch has a newer commit date than GitHub."
                 };
             }
 
-            return GitStatusInfo.DifferentCommits;
+            return GitStatusInfo.DifferentCommits with { Details = branchDescription };
         }
         catch (OperationCanceledException)
         {
@@ -204,7 +207,6 @@ public sealed class GitHubStatusService(
                 WorkingDirectory = workingDirectory,
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
-                RedirectStandardError = true,
                 CreateNoWindow = true
             };
 
