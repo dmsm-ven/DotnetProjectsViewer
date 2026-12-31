@@ -54,20 +54,28 @@ public sealed class DotnetVersionService(
             stream,
             cancellationToken: cancellationToken);
 
-        JsonElement latestChannel = document.RootElement
-            .EnumerateArray()
-            .Where(item => item.TryGetProperty("channel-version", out _))
-            .Where(item => Version.TryParse(
-                item.GetProperty("channel-version").GetString(),
-                out _))
+        JsonElement channels = FindChannelArray(document.RootElement);
+
+        JsonElement? latestChannel = channels.EnumerateArray()
+            .Where(item => item.ValueKind == JsonValueKind.Object)
+            .Where(item => item.TryGetProperty("channel-version", out JsonElement channel) &&
+                           channel.ValueKind == JsonValueKind.String &&
+                           Version.TryParse(channel.GetString(), out _))
             .OrderByDescending(item =>
                 Version.Parse(item.GetProperty("channel-version").GetString()!))
-            .First();
+            .Cast<JsonElement?>()
+            .FirstOrDefault();
 
-        string channelVersion = latestChannel.GetProperty("channel-version").GetString()
+        if (latestChannel is null)
+        {
+            throw new JsonException("The .NET release index does not contain a valid channel version.");
+        }
+
+        string channelVersion = latestChannel.Value.GetProperty("channel-version").GetString()
             ?? throw new JsonException("The .NET channel version is missing.");
 
-        string latestRelease = latestChannel.TryGetProperty("latest-release", out JsonElement release)
+        string latestRelease = latestChannel.Value.TryGetProperty("latest-release", out JsonElement release) &&
+                               release.ValueKind == JsonValueKind.String
             ? release.GetString() ?? channelVersion
             : channelVersion;
 
@@ -75,6 +83,30 @@ public sealed class DotnetVersionService(
             channelVersion,
             latestRelease,
             DateTime.UtcNow);
+    }
+
+    private static JsonElement FindChannelArray(JsonElement root)
+    {
+        if (root.ValueKind == JsonValueKind.Array)
+        {
+            return root;
+        }
+
+        if (root.ValueKind == JsonValueKind.Object)
+        {
+            foreach (JsonProperty property in root.EnumerateObject())
+            {
+                if (property.Value.ValueKind == JsonValueKind.Array &&
+                    property.Value.EnumerateArray().Any(item =>
+                        item.ValueKind == JsonValueKind.Object &&
+                        item.TryGetProperty("channel-version", out _)))
+                {
+                    return property.Value;
+                }
+            }
+        }
+
+        throw new JsonException("Unexpected .NET release index JSON structure.");
     }
 
     private async Task SaveCacheAsync(
