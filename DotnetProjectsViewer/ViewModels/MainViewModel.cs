@@ -78,6 +78,34 @@ public partial class MainViewModel(
         await ScanRootsAsync(roots, cancellationToken);
     }
 
+    public async Task RescanAsync(CancellationToken cancellationToken = default)
+    {
+        if (IsScanning)
+        {
+            return;
+        }
+
+        IsScanning = true;
+        IsProgressIndeterminate = true;
+        StatusMessage = "Checking the latest .NET version...";
+
+        try
+        {
+            DotnetVersionInfo version = await dotnetVersionService.GetLatestAsync(cancellationToken);
+            _latestMajorVersion = version.MajorVersion;
+            LatestDotnetVersion = $".NET {version.MajorVersion}";
+            LatestDotnetCheckedAt = $"Checked: {version.RetrievedAtUtc.ToLocalTime():g}";
+
+            IReadOnlyList<ScanRoot> roots = await scanRootService.GetAllAsync(cancellationToken);
+            await ScanRootsAsync(roots, cancellationToken);
+        }
+        finally
+        {
+            IsScanning = false;
+            IsProgressIndeterminate = false;
+        }
+    }
+
     private async Task ScanRootsAsync(
         IReadOnlyList<ScanRoot> roots,
         CancellationToken cancellationToken)
