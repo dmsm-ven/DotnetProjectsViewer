@@ -76,7 +76,7 @@
                             <DataTemplate>
                                 <Expander Margin="0,0,0,2" Padding="8,7">
                                     <Expander.Header>
-                                        <Grid MinHeight="28">
+                                        <Grid MinHeight="32">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="34" />
                                                 <ColumnDefinition Width="*" />
@@ -101,20 +101,37 @@
                                                        Text="{Binding Name}" />
                                             <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="16,0,8,0"
                                                         VerticalAlignment="Center">
-                                                <TextBlock FontSize="16" FontWeight="Bold" Margin="0,0,8,0">
-                                                    <TextBlock.Style>
-                                                        <Style TargetType="TextBlock">
-                                                            <Setter Property="Text" Value="✕" />
-                                                            <Setter Property="Foreground" Value="#FFD32F2F" />
+                                                <Border Padding="7,3" CornerRadius="4" Margin="0,0,6,0"
+                                                        Background="#FFFFE0B2">
+                                                    <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="#FF8A4B08"
+                                                               Text="{Binding BuildSettingsDisplay}" />
+                                                </Border>
+                                                <Border Padding="7,3" CornerRadius="4" Margin="0,0,8,0">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="#FFFFE0B2" />
                                                             <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding IsLatestDotnet}" Value="True">
-                                                                    <Setter Property="Text" Value="✓" />
-                                                                    <Setter Property="Foreground" Value="#FF2E9D50" />
+                                                                <DataTrigger Binding="{Binding SolutionFormat}" Value="SLNX">
+                                                                    <Setter Property="Background" Value="#FFCDEFD8" />
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
-                                                    </TextBlock.Style>
-                                                </TextBlock>
+                                                    </Border.Style>
+                                                    <TextBlock FontSize="10" FontWeight="SemiBold">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Text" Value="SLN" />
+                                                                <Setter Property="Foreground" Value="#FF8A4B08" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding SolutionFormat}" Value="SLNX">
+                                                                        <Setter Property="Text" Value="SLNX" />
+                                                                        <Setter Property="Foreground" Value="#FF176B36" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Border>
                                                 <TextBlock VerticalAlignment="Center" FontSize="12"
                                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                                            Text="{Binding Projects.Count, StringFormat={}{0} project(s)}" />
