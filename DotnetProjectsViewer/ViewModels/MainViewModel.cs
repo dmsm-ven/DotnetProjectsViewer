@@ -218,21 +218,59 @@ public partial class MainViewModel(
         ScanProgress = 80;
         StatusMessage = "Checking GitHub branch status...";
 
+        using var semaphore = new SemaphoreSlim(4, 4);
+        int completed = 0;
+        var progress = new Progress<(int Index, GitStatusInfo Status)>(update =>
+        {
+            SolutionInfo solution = Solutions[update.Index];
+            Solutions[update.Index] = solution with
+            {
+                GitStatus = update.Status,
+                IsGitStatusLoading = false
+            };
+
+            completed++;
+            ScanProgress = 80 + completed * 20d / Solutions.Count;
+            StatusMessage = $"Checking GitHub branch status... {completed}/{Solutions.Count}";
+        });
+
         try
         {
-            for (int index = 0; index < Solutions.Count; index++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                SolutionInfo solution = Solutions[index];
-                GitStatusInfo gitStatus = await gitHubStatusService.GetStatusAsync(solution.Path, cancellationToken);
-                Solutions[index] = solution with { GitStatus = gitStatus };
-                ScanProgress = 80 + (index + 1) * 20d / Solutions.Count;
-                StatusMessage = $"Checking GitHub branch status... {index + 1}/{Solutions.Count}";
-            }
+            Task[] checks = Solutions
+                .Select((solution, index) => CheckSolutionGitStatusAsync(
+                    solution,
+                    index,
+                    semaphore,
+                    progress,
+                    cancellationToken))
+                .ToArray();
+
+            await Task.WhenAll(checks);
         }
         finally
         {
             IsProgressIndeterminate = false;
+        }
+    }
+
+    private async Task CheckSolutionGitStatusAsync(
+        SolutionInfo solution,
+        int index,
+        SemaphoreSlim semaphore,
+        IProgress<(int Index, GitStatusInfo Status)> progress,
+        CancellationToken cancellationToken)
+    {
+        await semaphore.WaitAsync(cancellationToken);
+        try
+        {
+            GitStatusInfo status = await gitHubStatusService.GetStatusAsync(
+                solution.Path,
+                cancellationToken);
+            progress.Report((index, status));
+        }
+        finally
+        {
+            semaphore.Release();
         }
     }
 
