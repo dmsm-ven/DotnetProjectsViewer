@@ -1,12 +1,14 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using DotnetProjectsViewer.Models;
-using DotnetProjectsViewer.Services;
 using System.Collections.ObjectModel;
 using System.IO;
+using CommunityToolkit.Mvvm.ComponentModel;
+using DotnetProjectsViewer.Models;
+using DotnetProjectsViewer.Services;
 
 namespace DotnetProjectsViewer.ViewModels;
 
-public partial class MainViewModel(ScanRootService scanRootService) : ObservableObject
+public partial class MainViewModel(
+    ScanRootService scanRootService,
+    SolutionScanner solutionScanner) : ObservableObject
 {
     [ObservableProperty]
     private string _applicationTitle = "DotnetProjectsViewer";
@@ -14,34 +16,96 @@ public partial class MainViewModel(ScanRootService scanRootService) : Observable
     [ObservableProperty]
     private string _statusMessage = "Ready";
 
-    public ObservableCollection<ScanRoot> ScanRoots { get; } = [];
+    [ObservableProperty]
+    private double _scanProgress;
 
-    public async Task LoadRootsAsync(CancellationToken cancellationToken = default)
+    [ObservableProperty]
+    private bool _isScanning;
+
+    public ObservableCollection<RootSummary> RootSummaries { get; } = [];
+    public ObservableCollection<SolutionInfo> Solutions { get; } = [];
+
+    public int TotalSolutionCount => Solutions.Count;
+
+    public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
-        ScanRoots.Clear();
-
-        foreach (ScanRoot root in await scanRootService.GetAllAsync(cancellationToken))
-        {
-            ScanRoots.Add(root);
-        }
-
-        StatusMessage = ScanRoots.Count == 0
-            ? "Add a folder to start monitoring your .NET solutions."
-            : $"Loaded {ScanRoots.Count} folder(s).";
+        IReadOnlyList<ScanRoot> roots = await scanRootService.GetAllAsync(cancellationToken);
+        await ScanRootsAsync(roots, cancellationToken);
     }
 
     public async Task AddRootAsync(string path, CancellationToken cancellationToken = default)
     {
         bool added = await scanRootService.AddAsync(path, cancellationToken);
 
-        if (added)
-        {
-            await LoadRootsAsync(cancellationToken);
-            StatusMessage = $"Added folder: {Path.GetFileName(path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))}";
-        }
-        else
+        if (!added)
         {
             StatusMessage = "This folder has already been added.";
+            return;
+        }
+
+        IReadOnlyList<ScanRoot> roots = await scanRootService.GetAllAsync(cancellationToken);
+        await ScanRootsAsync(roots, cancellationToken);
+    }
+
+    private async Task ScanRootsAsync(
+        IReadOnlyList<ScanRoot> roots,
+        CancellationToken cancellationToken)
+    {
+        if (IsScanning)
+        {
+            return;
+        }
+
+        IsScanning = true;
+        ScanProgress = 0;
+        Solutions.Clear();
+        RootSummaries.Clear();
+        StatusMessage = "Searching for solution files...";
+
+        try
+        {
+            int completedRoots = 0;
+
+            foreach (ScanRoot root in roots)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                var progress = new Progress<ScanProgress>(update =>
+                {
+                    StatusMessage = update.Message;
+                    int rootWeight = roots.Count == 0 ? 0 : completedRoots * 100 / roots.Count;
+                    int currentWeight = roots.Count == 0 || update.Total == 0
+                        ? 0
+                        : update.Completed * 100 / update.Total / roots.Count;
+                    ScanProgress = Math.Min(100, rootWeight + currentWeight);
+                });
+
+                IReadOnlyList<SolutionInfo> found = await solutionScanner.ScanRootAsync(
+                    root.Path,
+                    progress,
+                    Solutions.Count,
+                    cancellationToken);
+
+                foreach (SolutionInfo solution in found)
+                {
+                    Solutions.Add(solution);
+                }
+
+                RootSummaries.Add(new RootSummary(root.Path, found.Count));
+                completedRoots++;
+                ScanProgress = roots.Count == 0 ? 100 : completedRoots * 100d / roots.Count;
+            }
+
+            StatusMessage = $"Scan completed. Found {Solutions.Count} solution(s) in {roots.Count} root folder(s).";
+            OnPropertyChanged(nameof(TotalSolutionCount));
+        }
+        catch (OperationCanceledException)
+        {
+            StatusMessage = "Scan cancelled.";
+        }
+        finally
+        {
+            IsScanning = false;
         }
     }
 }
