@@ -14,8 +14,18 @@ public sealed record SolutionInfo(
         .Select(project => project.IconPath)
         .FirstOrDefault(iconPath => !string.IsNullOrWhiteSpace(iconPath));
 
-    public bool IsLatestDotnet => Projects.Count > 0 &&
-        Projects.All(project => project.IsLatestDotnet);
+    public bool IsLatestDotnet
+    {
+        get
+        {
+            ProjectInfo[] projectsWithTargetFramework = Projects
+                .Where(project => project.TargetFrameworks.Count > 0)
+                .ToArray();
+
+            return projectsWithTargetFramework.Length > 0 &&
+                projectsWithTargetFramework.All(project => project.IsLatestDotnet);
+        }
+    }
 
     public string DotnetVersionDisplay
     {
