@@ -191,6 +191,7 @@ public partial class MainViewModel(
             }
 
             await CheckGitHubStatusesAsync(cancellationToken);
+            ScanProgress = 100;
             RebuildBadgeFilters();
             StatusMessage = $"Scan completed. Found {Solutions.Count} solution(s) in {roots.Count} root folder(s).";
             OnPropertyChanged(nameof(TotalSolutionCount));
