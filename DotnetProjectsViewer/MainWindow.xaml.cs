@@ -37,6 +37,19 @@ public partial class MainWindow : FluentWindow
         }
     }
 
+    private async void Rescan_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await _viewModel.RescanAsync();
+        }
+        catch (Exception exception)
+        {
+            MessageBox.Show(exception.Message, "Could not rescan folders",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private void RevealInExplorer_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: DotnetProjectsViewer.Models.SolutionInfo solution })
