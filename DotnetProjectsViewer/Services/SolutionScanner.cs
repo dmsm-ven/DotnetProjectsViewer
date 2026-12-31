@@ -20,35 +20,26 @@ public sealed class SolutionScanner
         "^net(?<major>\\d+)",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-    public async Task<IReadOnlyList<SolutionInfo>> ScanRootAsync(
+    public async Task<IReadOnlyList<string>> FindSolutionPathsAsync(
         string rootPath,
-        int latestMajorVersion,
-        IProgress<ScanProgress>? progress = null,
-        int alreadyFound = 0,
         CancellationToken cancellationToken = default)
     {
-        progress?.Report(new ScanProgress("Searching folders for .sln and .slnx files...", 0, 0, alreadyFound));
-
-        string[] solutionPaths = await Task.Run(
+        return await Task.Run(
             () => FindSolutions(rootPath, cancellationToken).ToArray(),
             cancellationToken);
+    }
 
-        var results = new List<SolutionInfo>();
-        int total = solutionPaths.Length;
-
-        progress?.Report(new ScanProgress(
-            total == 0 ? "No solution files found." : $"Found {total} solution file(s).",
-            0, total, alreadyFound));
-
-        for (int index = 0; index < solutionPaths.Length; index++)
+    public Task<SolutionInfo> ScanSolutionAsync(
+        string solutionPath,
+        string rootPath,
+        int latestMajorVersion,
+        CancellationToken cancellationToken = default)
+    {
+        return Task.Run(() =>
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            string solutionPath = solutionPaths[index];
-            IReadOnlyList<string> projectPaths = await Task.Run(
-                () => ReadProjectPaths(solutionPath),
-                cancellationToken);
-
+            IReadOnlyList<string> projectPaths = ReadProjectPaths(solutionPath);
             var projects = new List<ProjectInfo>();
 
             foreach (string projectRelativePath in projectPaths)
@@ -64,22 +55,36 @@ public sealed class SolutionScanner
                     continue;
                 }
 
-                projects.Add(await Task.Run(
-                    () => ReadProjectInfo(projectPath, latestMajorVersion),
-                    cancellationToken));
+                projects.Add(ReadProjectInfo(projectPath, latestMajorVersion));
             }
 
-            results.Add(new SolutionInfo(
+            return new SolutionInfo(
                 Path.GetFileNameWithoutExtension(solutionPath),
                 solutionPath,
                 rootPath,
-                projects));
+                projects);
+        }, cancellationToken);
+    }
 
+    public async Task<IReadOnlyList<SolutionInfo>> ScanRootAsync(
+        string rootPath,
+        int latestMajorVersion,
+        IProgress<ScanProgress>? progress = null,
+        int alreadyFound = 0,
+        CancellationToken cancellationToken = default)
+    {
+        progress?.Report(new ScanProgress("Searching folders for .sln and .slnx files...", 0, 0, alreadyFound));
+        IReadOnlyList<string> solutionPaths = await FindSolutionPathsAsync(rootPath, cancellationToken);
+        var results = new List<SolutionInfo>();
+
+        for (int index = 0; index < solutionPaths.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            SolutionInfo solution = await ScanSolutionAsync(
+                solutionPaths[index], rootPath, latestMajorVersion, cancellationToken);
+            results.Add(solution);
             progress?.Report(new ScanProgress(
-                $"Scanning {Path.GetFileName(solutionPath)}",
-                index + 1,
-                total,
-                alreadyFound + results.Count));
+                $"Scanning {solution.Name}", index + 1, solutionPaths.Count, alreadyFound + results.Count));
         }
 
         return results;
