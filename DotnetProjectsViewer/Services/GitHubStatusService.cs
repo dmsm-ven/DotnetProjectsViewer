@@ -134,7 +134,7 @@ public sealed class GitHubStatusService(
         {
             return GitStatusInfo.CheckFailed(exception.Message);
         }
-        catch (InvalidOperationException exception)
+        catch (Exception exception)
         {
             return GitStatusInfo.CheckFailed(exception.Message);
         }
@@ -142,7 +142,7 @@ public sealed class GitHubStatusService(
 
     private async Task<HttpResponseMessage> SendGitHubRequestAsync(
         string url,
-        string accessToken,
+        string? accessToken,
         CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
