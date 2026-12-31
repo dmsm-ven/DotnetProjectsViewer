@@ -85,7 +85,6 @@ public partial class MainViewModel(
             return;
         }
 
-        IsScanning = true;
         IsProgressIndeterminate = true;
         StatusMessage = "Checking the latest .NET version...";
 
@@ -101,7 +100,6 @@ public partial class MainViewModel(
         }
         finally
         {
-            IsScanning = false;
             IsProgressIndeterminate = false;
         }
     }
