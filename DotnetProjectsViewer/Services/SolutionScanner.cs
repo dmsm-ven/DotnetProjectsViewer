@@ -176,6 +176,87 @@ public sealed class SolutionScanner
         }
     }
 
+
+    private static string? FindProjectIcon(string projectPath, string applicationIcon)
+    {
+        string projectDirectory = Path.GetDirectoryName(projectPath)!;
+
+        if (!string.IsNullOrWhiteSpace(applicationIcon) &&
+            !applicationIcon.Contains("$(", StringComparison.Ordinal))
+        {
+            string? configuredIconPath = ResolveIconPath(projectDirectory, applicationIcon);
+            if (configuredIconPath is not null)
+            {
+                return configuredIconPath;
+            }
+        }
+
+        foreach (string xamlPath in Directory.EnumerateFiles(projectDirectory, "*.xaml", SearchOption.AllDirectories)
+                     .Where(path => !path.Split(Path.DirectorySeparatorChar)
+                         .Any(part => ExcludedDirectories.Contains(part))))
+        {
+            try
+            {
+                XDocument xamlDocument = XDocument.Load(xamlPath);
+                XAttribute? iconAttribute = xamlDocument.DescendantsAndSelf()
+                    .Attributes()
+                    .FirstOrDefault(attribute =>
+                        attribute.Name.LocalName.Equals("Icon", StringComparison.OrdinalIgnoreCase));
+
+                if (iconAttribute is null || string.IsNullOrWhiteSpace(iconAttribute.Value))
+                {
+                    continue;
+                }
+
+                string? resolvedPath = ResolveIconPath(projectDirectory, iconAttribute.Value);
+                if (resolvedPath is not null)
+                {
+                    return resolvedPath;
+                }
+            }
+            catch (Exception exception) when (
+                exception is IOException or System.Xml.XmlException or UnauthorizedAccessException)
+            {
+                // Ignore unrelated or unreadable XAML files.
+            }
+        }
+
+        return null;
+    }
+
+    private static string? ResolveIconPath(string projectDirectory, string iconValue)
+    {
+        string relativePath = iconValue.Trim();
+
+        if (relativePath.StartsWith("pack://application:,,,/", StringComparison.OrdinalIgnoreCase))
+        {
+            relativePath = relativePath["pack://application:,,,/".Length..];
+        }
+
+        int componentIndex = relativePath.IndexOf(";component/", StringComparison.OrdinalIgnoreCase);
+        if (componentIndex >= 0)
+        {
+            relativePath = relativePath[(componentIndex + ";component/".Length)..];
+        }
+
+        relativePath = Uri.UnescapeDataString(relativePath)
+            .Replace('/', Path.DirectorySeparatorChar);
+
+        if (Uri.TryCreate(iconValue, UriKind.Absolute, out Uri? uri) &&
+            !uri.Scheme.Equals("pack", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        if (Path.IsPathRooted(relativePath))
+        {
+            return File.Exists(relativePath) ? Path.GetFullPath(relativePath) : null;
+        }
+
+        string candidate = Path.GetFullPath(Path.Combine(projectDirectory, relativePath));
+        return File.Exists(candidate) ? candidate : null;
+    }
+
     private static ProjectInfo ReadProjectInfo(string projectPath, int latestMajorVersion)
     {
         string projectName = Path.GetFileNameWithoutExtension(projectPath);
@@ -247,18 +328,7 @@ public sealed class SolutionScanner
                     : string.Join(", ", runtimeIdentifiers.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
             }
 
-            string configuredIcon = GetProperty("ApplicationIcon");
-            if (!string.IsNullOrWhiteSpace(configuredIcon) &&
-                !configuredIcon.Contains("$(", StringComparison.Ordinal))
-            {
-                string candidate = Path.GetFullPath(
-                    Path.Combine(Path.GetDirectoryName(projectPath)!, configuredIcon));
-
-                if (File.Exists(candidate))
-                {
-                    iconPath = candidate;
-                }
-            }
+            iconPath = FindProjectIcon(projectPath, GetProperty("ApplicationIcon"));
         }
         catch (Exception exception) when (exception is IOException or System.Xml.XmlException or UnauthorizedAccessException)
         {
