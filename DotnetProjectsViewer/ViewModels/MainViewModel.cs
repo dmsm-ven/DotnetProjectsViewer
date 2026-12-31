@@ -10,7 +10,9 @@ namespace DotnetProjectsViewer.ViewModels;
 public partial class MainViewModel(
     ScanRootService scanRootService,
     SolutionScanner solutionScanner,
-    DotnetVersionService dotnetVersionService) : ObservableObject
+    DotnetVersionService dotnetVersionService,
+    GitHubStatusService gitHubStatusService,
+    GitHubAuthenticationService gitHubAuthenticationService) : ObservableObject
 {
     [ObservableProperty]
     private string _applicationTitle = "DotnetProjectsViewer";
@@ -33,6 +35,11 @@ public partial class MainViewModel(
     [ObservableProperty]
     private string _latestDotnetCheckedAt = string.Empty;
 
+    [ObservableProperty]
+    private bool _isGitHubConnected = gitHubAuthenticationService.HasStoredCredentials;
+
+    public string GitHubButtonText => IsGitHubConnected ? "GitHub connected" : "Connect GitHub";
+
     private int _latestMajorVersion;
 
     public ObservableCollection<RootSummary> RootSummaries { get; } = [];
@@ -43,6 +50,20 @@ public partial class MainViewModel(
     public int TotalSolutionCount => Solutions.Count;
 
     public int FilteredSolutionCount => FilteredSolutions.Count;
+
+    public Task<GitHubDeviceFlowSession> StartGitHubSignInAsync(CancellationToken cancellationToken = default) =>
+        gitHubAuthenticationService.StartDeviceFlowAsync(cancellationToken);
+
+    public async Task<bool> CompleteGitHubSignInAsync(
+        GitHubDeviceFlowSession session,
+        CancellationToken cancellationToken = default)
+    {
+        StatusMessage = "Waiting for GitHub authorization...";
+        bool connected = await gitHubAuthenticationService.CompleteDeviceFlowAsync(session, cancellationToken);
+        IsGitHubConnected = connected || gitHubAuthenticationService.HasStoredCredentials;
+        OnPropertyChanged(nameof(GitHubButtonText));
+        return connected;
+    }
 
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
@@ -165,6 +186,7 @@ public partial class MainViewModel(
                 ScanProgress = roots.Count == 0 ? 100 : completedRoots * 100d / roots.Count;
             }
 
+            await CheckGitHubStatusesAsync(cancellationToken);
             RebuildBadgeFilters();
             StatusMessage = $"Scan completed. Found {Solutions.Count} solution(s) in {roots.Count} root folder(s).";
             OnPropertyChanged(nameof(TotalSolutionCount));
@@ -178,6 +200,27 @@ public partial class MainViewModel(
         {
             IsScanning = false;
         }
+    }
+
+    private async Task CheckGitHubStatusesAsync(CancellationToken cancellationToken)
+    {
+        if (Solutions.Count == 0)
+        {
+            return;
+        }
+
+        IsProgressIndeterminate = true;
+        StatusMessage = "Checking GitHub branch status...";
+
+        for (int index = 0; index < Solutions.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            SolutionInfo solution = Solutions[index];
+            GitStatusInfo gitStatus = await gitHubStatusService.GetStatusAsync(solution.Path, cancellationToken);
+            Solutions[index] = solution with { GitStatus = gitStatus };
+        }
+
+        IsProgressIndeterminate = false;
     }
 
     private void RebuildBadgeFilters()
@@ -194,11 +237,14 @@ public partial class MainViewModel(
                      .Select(tag => new
                      {
                          Tag = tag,
-                         Category = tag.StartsWith(".NET ", StringComparison.OrdinalIgnoreCase)
-                             ? ".NET"
-                             : tag.StartsWith("ReadyToRun ", StringComparison.OrdinalIgnoreCase)
-                                 ? "ReadyToRun"
-                                 : "Solution format"
+                         Category = tag is "Up to date" or "Updates available" or "Not in git" or
+                             "Access required" or "Branch not found" or "Branch differs" or "Detached HEAD" or "Check failed"
+                             ? "Git"
+                             : tag.StartsWith(".NET ", StringComparison.OrdinalIgnoreCase)
+                                 ? ".NET"
+                                 : tag.StartsWith("ReadyToRun ", StringComparison.OrdinalIgnoreCase)
+                                     ? "ReadyToRun"
+                                     : "Solution format"
                      })
                      .GroupBy(item => item.Category, item => item.Tag)
                      .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase))
