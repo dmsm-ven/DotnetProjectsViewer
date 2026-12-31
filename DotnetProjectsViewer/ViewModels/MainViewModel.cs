@@ -22,6 +22,9 @@ public partial class MainViewModel(
     [ObservableProperty]
     private bool _isScanning;
 
+    [ObservableProperty]
+    private bool _isProgressIndeterminate;
+
     public ObservableCollection<RootSummary> RootSummaries { get; } = [];
     public ObservableCollection<SolutionInfo> Solutions { get; } = [];
 
@@ -70,8 +73,10 @@ public partial class MainViewModel(
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
+                IsProgressIndeterminate = true;
                 var progress = new Progress<ScanProgress>(update =>
                 {
+                    IsProgressIndeterminate = update.Total == 0;
                     StatusMessage = update.Message;
                     int rootWeight = roots.Count == 0 ? 0 : completedRoots * 100 / roots.Count;
                     int currentWeight = roots.Count == 0 || update.Total == 0
@@ -85,6 +90,8 @@ public partial class MainViewModel(
                     progress,
                     Solutions.Count,
                     cancellationToken);
+
+                IsProgressIndeterminate = false;
 
                 foreach (SolutionInfo solution in found)
                 {
