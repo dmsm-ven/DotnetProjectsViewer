@@ -1,12 +1,53 @@
 ﻿<Window x:Class="DotnetProjectsViewer.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:DotnetProjectsViewer"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        xmlns:vm="clr-namespace:DotnetProjectsViewer.ViewModels"
+        Title="{Binding ApplicationTitle}"
+        Width="1000"
+        Height="650"
+        MinWidth="760"
+        MinHeight="480"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
 
+        <StackPanel>
+            <TextBlock Text="DotnetProjectsViewer"
+                       FontSize="26"
+                       FontWeight="SemiBold" />
+            <TextBlock Margin="0,6,0,0"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                       Text="Monitor target frameworks across your local .NET solutions." />
+        </StackPanel>
+
+        <Border Grid.Row="1"
+                Margin="0,24,0,16"
+                Padding="20"
+                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+            <Grid>
+                <StackPanel HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="No folders added yet"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Margin="0,8,0,0"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                               Text="Add a folder containing your .NET solutions to get started."
+                               TextAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <TextBlock Grid.Row="2"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                   Text="{Binding StatusMessage}" />
     </Grid>
 </Window>
