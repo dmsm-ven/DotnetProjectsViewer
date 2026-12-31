@@ -31,8 +31,7 @@ public sealed class ScanRootService(AppPaths appPaths)
 
     public async Task<bool> AddAsync(string path, CancellationToken cancellationToken = default)
     {
-        string normalizedPath = Path.GetFullPath(path.Trim())
-            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        string normalizedPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path.Trim()));
 
         if (!Directory.Exists(normalizedPath))
         {
