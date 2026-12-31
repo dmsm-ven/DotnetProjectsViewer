@@ -17,7 +17,7 @@ public sealed class SolutionScanner
         RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.Multiline);
 
     private static readonly Regex NetVersionRegex = new(
-        "^net(?<major>\\d+)(?:\\.\\d+)?(?:-|$)",
+        "^net(?<major>\\d+)",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     public async Task<IReadOnlyList<SolutionInfo>> ScanRootAsync(
