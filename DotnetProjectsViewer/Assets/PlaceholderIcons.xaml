@@ -1,0 +1,15 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DrawingImage x:Key="PlaceholderProjectIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FFE8EDF2"
+                                 Geometry="M4,1 L13,1 19,7 19,22 4,22 Z" />
+                <GeometryDrawing Brush="#FF8795A5"
+                                 Geometry="M13,1 L13,7 19,7 Z" />
+                <GeometryDrawing Brush="#FF8795A5"
+                                 Geometry="M7,11 L16,11 16,12.5 7,12.5 Z M7,15 L16,15 16,16.5 7,16.5 Z M7,19 L13,19 13,20.5 7,20.5 Z" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+</ResourceDictionary>
