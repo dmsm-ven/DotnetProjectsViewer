@@ -55,15 +55,26 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
-                <ui:Button Grid.Column="1"
-                           MinWidth="150"
-                           Height="36"
-                           Padding="14,0"
-                           VerticalAlignment="Top"
-                           Appearance="Primary"
-                           Icon="{ui:SymbolIcon FolderAdd24}"
-                           Content="Add root folder"
-                           Click="AddFolder_Click" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <ui:Button MinWidth="130"
+                               Height="36"
+                               Padding="14,0"
+                               Margin="0,0,8,0"
+                               VerticalAlignment="Top"
+                               Appearance="Secondary"
+                               Icon="{ui:SymbolIcon ArrowSync24}"
+                               Content="Rescan now"
+                               Click="Rescan_Click"
+                               IsEnabled="{Binding IsScanning, Converter={StaticResource InverseBooleanConverter}}" />
+                    <ui:Button MinWidth="150"
+                               Height="36"
+                               Padding="14,0"
+                               VerticalAlignment="Top"
+                               Appearance="Primary"
+                               Icon="{ui:SymbolIcon FolderAdd24}"
+                               Content="Add root folder"
+                               Click="AddFolder_Click" />
+                </StackPanel>
             </Grid>
 
             <Grid Grid.Row="1" Margin="0,20,0,16">
