@@ -53,7 +53,7 @@ public partial class MainWindow : Window
         Process.Start(new ProcessStartInfo
         {
             FileName = "explorer.exe",
-            Arguments = $"/select,\\"{solution.Path}\\"",
+            Arguments = "/select," + "\"" + solution.Path + "\"",
             UseShellExecute = true
         });
     }
