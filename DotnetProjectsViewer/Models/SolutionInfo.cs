@@ -73,6 +73,48 @@ public sealed record SolutionInfo(
         }
     }
 
+    public IReadOnlyList<string> FilterTags
+    {
+        get
+        {
+            List<string> tags = Projects
+                .SelectMany(project => project.TargetFrameworks)
+                .Select(FormatTargetFramework)
+                .Where(version => version.StartsWith(".NET ", StringComparison.OrdinalIgnoreCase))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (HasWpfProject)
+            {
+                string[] architectures = WpfProjects
+                    .Where(project => !string.IsNullOrWhiteSpace(project.RuntimeIdentifier))
+                    .SelectMany(project => project.RuntimeIdentifier!.Split(';', StringSplitOptions.RemoveEmptyEntries))
+                    .Select(identifier => identifier.Trim().ToLowerInvariant())
+                    .Select(identifier => identifier switch
+                    {
+                        "win-x64" => "ReadyToRun x64",
+                        "win-x86" => "ReadyToRun x86",
+                        "win-arm64" => "ReadyToRun ARM64",
+                        _ => $"ReadyToRun {identifier}"
+                    })
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToArray();
+
+                if (architectures.Length == 0)
+                {
+                    tags.Add("ReadyToRun (no architecture)");
+                }
+                else
+                {
+                    tags.AddRange(architectures);
+                }
+            }
+
+            tags.Add(SolutionFormat);
+            return tags.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        }
+    }
+
     private static string FormatTargetFramework(string framework)
     {
         if (framework.StartsWith("netstandard", StringComparison.OrdinalIgnoreCase))
