@@ -101,10 +101,33 @@
                                                        Text="{Binding Name}" />
                                             <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="16,0,8,0"
                                                         VerticalAlignment="Center">
-                                                <Border Padding="7,3" CornerRadius="4" Margin="0,0,6,0"
-                                                        Background="#FFFFE0B2">
-                                                    <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="#FF8A4B08"
-                                                               Text="{Binding BuildSettingsDisplay}" />
+                                                <Border Padding="7,3" CornerRadius="4" Margin="0,0,6,0">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="#FFFFE0B2" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding BuildSettingsIsGreen}" Value="True">
+                                                                    <Setter Property="Background" Value="#FFDDF2DF" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock FontSize="10" FontWeight="SemiBold"
+                                                               Text="{Binding BuildSettingsDisplay}">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="#FFB45309" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding BuildSettingsIsGreen}" Value="True">
+                                                                        <Setter Property="Foreground" Value="#FF228B22" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding HasUnsetReadyToRun}" Value="True">
+                                                                        <Setter Property="TextDecorations" Value="Strikethrough" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
                                                 </Border>
                                                 <Border Padding="7,3" CornerRadius="4" Margin="0,0,8,0">
                                                     <Border.Style>
