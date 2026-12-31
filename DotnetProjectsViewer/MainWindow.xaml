@@ -57,107 +57,136 @@
                     Click="AddFolder_Click" />
         </Grid>
 
-        <Border Grid.Row="1"
-                Margin="0,20,0,16"
-                Padding="16"
-                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="8">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
+        <Grid Grid.Row="1" Margin="0,20,0,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-                <DockPanel Margin="0,0,0,12">
-                    <TextBlock FontSize="16"
-                               FontWeight="SemiBold"
-                               Text="Solutions" />
-                    <TextBlock DockPanel.Dock="Right"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                               Text="{Binding TotalSolutionCount, StringFormat={}{0} found}" />
-                </DockPanel>
+            <DockPanel Margin="0,0,0,12">
+                <TextBlock FontSize="16"
+                           FontWeight="SemiBold"
+                           Margin="0,0,20,0"
+                           Text="Solutions" />
+                <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           Text="{Binding TotalSolutionCount, StringFormat={}{0} found}" />
+            </DockPanel>
 
-                <Grid Grid.Row="1">
-                    <TextBlock HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                               Text="No solutions found. Add a folder containing .sln or .slnx files.">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Solutions.Count}" Value="0">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
+            <Grid Grid.Row="1">
+                <TextBlock HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           Text="No solutions found. Add a folder containing .sln or .slnx files.">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Solutions.Count}" Value="0">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
 
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding Solutions}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Margin="0,0,0,8"
-                                            Padding="10,6"
-                                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="6">
-                                        <Expander>
-                                            <Expander.Header>
-                                                <StackPanel Orientation="Horizontal">
-                                                    <TextBlock FontWeight="SemiBold"
-                                                               Text="{Binding Name}" />
-                                                    <TextBlock Margin="10,0,0,0"
-                                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                               Text="{Binding Projects.Count, StringFormat={}{0} project(s)}" />
-                                                </StackPanel>
-                                            </Expander.Header>
-                                            <StackPanel Margin="4,8,4,4">
-                                                <TextBlock Margin="0,0,0,6"
-                                                           FontSize="11"
-                                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                           Text="{Binding Path}"
-                                                           TextTrimming="CharacterEllipsis"
-                                                           ToolTip="{Binding Path}" />
-                                                <ItemsControl ItemsSource="{Binding Projects}">
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate>
-                                                            <Grid Margin="0,3">
-                                                                <Grid.ColumnDefinitions>
-                                                                    <ColumnDefinition Width="24" />
-                                                                    <ColumnDefinition Width="*" />
-                                                                    <ColumnDefinition Width="Auto" />
-                                                                </Grid.ColumnDefinitions>
-                                                                <Image Width="18"
-                                                                       Height="18"
-                                                                       Source="{Binding IconPath}"
-                                                                       Stretch="Uniform"
-                                                                       VerticalAlignment="Center" />
-                                                                <TextBlock Grid.Column="1"
-                                                                           VerticalAlignment="Center"
-                                                                           Text="{Binding Name}" />
-                                                                <TextBlock Grid.Column="2"
-                                                                           Margin="12,0,0,0"
-                                                                           VerticalAlignment="Center"
-                                                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                                           Text="{Binding Type}" />
-                                                            </Grid>
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                            </StackPanel>
-                                        </Expander>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
-                </Grid>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Solutions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Expander Margin="0,0,0,2"
+                                          Padding="8,7">
+                                    <Expander.Header>
+                                        <Grid MinHeight="28">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="34" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Image Width="24"
+                                                   Height="24"
+                                                   VerticalAlignment="Center"
+                                                   Stretch="Uniform"
+                                                   Source="{Binding IconPath}">
+                                                <Image.Style>
+                                                    <Style TargetType="Image">
+                                                        <Setter Property="Source" Value="{Binding IconPath}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IconPath}" Value="{x:Null}">
+                                                                <Setter Property="Source" Value="{StaticResource PlaceholderProjectIcon}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IconPath}" Value="">
+                                                                <Setter Property="Source" Value="{StaticResource PlaceholderProjectIcon}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Image.Style>
+                                            </Image>
+                                            <TextBlock Grid.Column="1"
+                                                       VerticalAlignment="Center"
+                                                       FontWeight="SemiBold"
+                                                       Text="{Binding Name}" />
+                                            <TextBlock Grid.Column="2"
+                                                       Margin="16,0,8,0"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                       Text="{Binding Projects.Count, StringFormat={}{0} project(s)}" />
+                                        </Grid>
+                                    </Expander.Header>
+
+                                    <StackPanel Margin="34,8,8,8">
+                                        <TextBlock Margin="0,0,0,8"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   Text="{Binding Path}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding Path}" />
+                                        <ItemsControl ItemsSource="{Binding Projects}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,4">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="30" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Image Width="20"
+                                                               Height="20"
+                                                               VerticalAlignment="Center"
+                                                               Stretch="Uniform">
+                                                            <Image.Style>
+                                                                <Style TargetType="Image">
+                                                                    <Setter Property="Source" Value="{Binding IconPath}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IconPath}" Value="{x:Null}">
+                                                                            <Setter Property="Source" Value="{StaticResource PlaceholderProjectIcon}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding IconPath}" Value="">
+                                                                            <Setter Property="Source" Value="{StaticResource PlaceholderProjectIcon}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Image.Style>
+                                                        </Image>
+                                                        <TextBlock Grid.Column="1"
+                                                                   VerticalAlignment="Center"
+                                                                   Text="{Binding Name}" />
+                                                        <TextBlock Grid.Column="2"
+                                                                   Margin="12,0,0,0"
+                                                                   VerticalAlignment="Center"
+                                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                                   Text="{Binding Type}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Expander>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
             </Grid>
-        </Border>
+        </Grid>
 
         <StackPanel Grid.Row="2">
             <Grid Margin="0,0,0,6">
