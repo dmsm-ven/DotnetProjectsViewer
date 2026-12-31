@@ -16,75 +16,47 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-
             <StackPanel>
-                <TextBlock Text="DotnetProjectsViewer"
-                           FontSize="26"
-                           FontWeight="SemiBold" />
+                <TextBlock Text="DotnetProjectsViewer" FontSize="26" FontWeight="SemiBold" />
                 <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
-                    <TextBlock FontSize="13"
-                               FontWeight="SemiBold"
-                               Text="{Binding LatestDotnetVersion}" />
-                    <TextBlock Margin="10,0,0,0"
-                               FontSize="12"
-                               VerticalAlignment="Center"
+                    <TextBlock FontSize="13" FontWeight="SemiBold" Text="{Binding LatestDotnetVersion}" />
+                    <TextBlock Margin="10,0,0,0" FontSize="12" VerticalAlignment="Center"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                Text="{Binding LatestDotnetCheckedAt}" />
                 </StackPanel>
-                <TextBlock Margin="0,6,0,8"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                <TextBlock Margin="0,6,0,8" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                            Text="Monitor target frameworks across your local .NET solutions." />
-
                 <ItemsControl ItemsSource="{Binding RootSummaries}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <TextBlock Margin="0,2,0,0"
-                                       FontSize="12"
-                                       TextTrimming="CharacterEllipsis"
-                                       ToolTip="{Binding Path}">
-                                <Run Text="{Binding Path}" />
-                                <Run Text="  —  " />
-                                <Run Text="{Binding SolutionCount}" />
-                                <Run Text=" solution(s)" />
+                            <TextBlock Margin="0,2,0,0" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}">
+                                <Run Text="{Binding Path}" /><Run Text="  —  " />
+                                <Run Text="{Binding SolutionCount}" /><Run Text=" solution(s)" />
                             </TextBlock>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </StackPanel>
-
-            <Button Grid.Column="1"
-                    MinWidth="150"
-                    Height="36"
-                    Padding="14,0"
-                    VerticalAlignment="Top"
-                    Content="Add folder"
-                    Click="AddFolder_Click" />
+            <Button Grid.Column="1" MinWidth="150" Height="36" Padding="14,0"
+                    VerticalAlignment="Top" Content="Add folder" Click="AddFolder_Click" />
         </Grid>
-
         <Grid Grid.Row="1" Margin="0,20,0,16">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-
             <DockPanel Margin="0,0,0,12">
-                <TextBlock FontSize="16"
-                           FontWeight="SemiBold"
-                           Margin="0,0,20,0"
-                           Text="Solutions" />
+                <TextBlock FontSize="16" FontWeight="SemiBold" Margin="0,0,20,0" Text="Solutions" />
                 <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                            Text="{Binding TotalSolutionCount, StringFormat={}{0} found}" />
             </DockPanel>
-
             <Grid Grid.Row="1">
-                <TextBlock HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
+                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                            Text="No solutions found. Add a folder containing .sln or .slnx files.">
                     <TextBlock.Style>
@@ -98,13 +70,11 @@
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
-
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding Solutions}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Expander Margin="0,0,0,2"
-                                          Padding="8,7">
+                                <Expander Margin="0,0,0,2" Padding="8,7">
                                     <Expander.Header>
                                         <Grid MinHeight="28">
                                             <Grid.ColumnDefinitions>
@@ -112,10 +82,7 @@
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <Image Width="24"
-                                                   Height="24"
-                                                   VerticalAlignment="Center"
-                                                   Stretch="Uniform">
+                                            <Image Width="24" Height="24" VerticalAlignment="Center" Stretch="Uniform">
                                                 <Image.Style>
                                                     <Style TargetType="Image">
                                                         <Setter Property="Source" Value="{Binding IconPath}" />
@@ -130,32 +97,34 @@
                                                     </Style>
                                                 </Image.Style>
                                             </Image>
-                                            <TextBlock Grid.Column="1"
-                                                       VerticalAlignment="Center"
-                                                       FontWeight="SemiBold"
+                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold"
                                                        Text="{Binding Name}" />
-                                            <StackPanel Grid.Column="2"
-                                                        Orientation="Horizontal"
-                                                        Margin="16,0,8,0"
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="16,0,8,0"
                                                         VerticalAlignment="Center">
-                                                <TextBlock FontSize="13"
-                                                           FontWeight="SemiBold"
-                                                           Foreground="{Binding IsLatestDotnet, Converter={x:Static BooleanToVisibilityConverter}}" />
-                                                <TextBlock VerticalAlignment="Center"
-                                                           FontSize="12"
+                                                <TextBlock FontSize="16" FontWeight="Bold" Margin="0,0,8,0">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Text" Value="✕" />
+                                                            <Setter Property="Foreground" Value="#FFD32F2F" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsLatestDotnet}" Value="True">
+                                                                    <Setter Property="Text" Value="✓" />
+                                                                    <Setter Property="Foreground" Value="#FF2E9D50" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBlock VerticalAlignment="Center" FontSize="12"
                                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                                            Text="{Binding Projects.Count, StringFormat={}{0} project(s)}" />
                                             </StackPanel>
                                         </Grid>
                                     </Expander.Header>
-
                                     <StackPanel Margin="34,8,8,8">
-                                        <TextBlock Margin="0,0,0,8"
-                                                   FontSize="11"
+                                        <TextBlock Margin="0,0,0,8" FontSize="11"
                                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                   Text="{Binding Path}"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   ToolTip="{Binding Path}" />
+                                                   Text="{Binding Path}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" />
                                         <ItemsControl ItemsSource="{Binding Projects}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
@@ -165,10 +134,7 @@
                                                             <ColumnDefinition Width="*" />
                                                             <ColumnDefinition Width="Auto" />
                                                         </Grid.ColumnDefinitions>
-                                                        <Image Width="20"
-                                                               Height="20"
-                                                               VerticalAlignment="Center"
-                                                               Stretch="Uniform">
+                                                        <Image Width="20" Height="20" VerticalAlignment="Center" Stretch="Uniform">
                                                             <Image.Style>
                                                                 <Style TargetType="Image">
                                                                     <Setter Property="Source" Value="{Binding IconPath}" />
@@ -183,19 +149,14 @@
                                                                 </Style>
                                                             </Image.Style>
                                                         </Image>
-                                                        <TextBlock Grid.Column="1"
-                                                                   VerticalAlignment="Center"
-                                                                   Text="{Binding Name}" />
-                                                        <TextBlock Grid.Column="2"
-                                                                   Margin="12,0,0,0"
-                                                                   VerticalAlignment="Center"
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Name}" />
+                                                            <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                                       Text="{Binding TargetFrameworkDisplay}" />
+                                                        </StackPanel>
+                                                        <TextBlock Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center"
                                                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                                                    Text="{Binding Type}" />
-                                                        <TextBlock Grid.Column="2"
-                                                                   Margin="12,20,0,0"
-                                                                   FontSize="11"
-                                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                                   Text="{Binding TargetFrameworks, Converter={x:Static ObjectToStringConverter}}" />
                                                     </Grid>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
@@ -208,7 +169,6 @@
                 </ScrollViewer>
             </Grid>
         </Grid>
-
         <StackPanel Grid.Row="2">
             <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
@@ -216,17 +176,12 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                           Text="{Binding StatusMessage}"
-                           TextTrimming="CharacterEllipsis" />
-                <TextBlock Grid.Column="1"
-                           Margin="12,0,0,0"
+                           Text="{Binding StatusMessage}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Margin="12,0,0,0"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                            Text="{Binding ScanProgress, StringFormat={}{0:F0}%}" />
             </Grid>
-            <ProgressBar Height="6"
-                         Minimum="0"
-                         Maximum="100"
-                         Value="{Binding ScanProgress}"
+            <ProgressBar Height="6" Minimum="0" Maximum="100" Value="{Binding ScanProgress}"
                          IsIndeterminate="{Binding IsProgressIndeterminate}" />
         </StackPanel>
     </Grid>
