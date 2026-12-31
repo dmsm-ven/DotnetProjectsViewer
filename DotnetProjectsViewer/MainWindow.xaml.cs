@@ -3,7 +3,7 @@ using System.IO;
 using System.Windows;
 using DotnetProjectsViewer.ViewModels;
 using Microsoft.Win32;
-using Wpf.Ui.Controls;
+using FluentWindow = Wpf.Ui.Controls.FluentWindow;
 
 namespace DotnetProjectsViewer;
 
