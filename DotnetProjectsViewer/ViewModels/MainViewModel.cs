@@ -206,7 +206,7 @@ public partial class MainViewModel(
         CancellationToken cancellationToken)
     {
         using var semaphore = new SemaphoreSlim(4, 4);
-        var progress = new Progress<(string Path, SolutionInfo Details)>(update =>
+        IProgress<(string Path, SolutionInfo Details)> progress = new Progress<(string Path, SolutionInfo Details)>(update =>
         {
             ReplaceSolution(update.Path, update.Details with
             {
@@ -264,7 +264,7 @@ public partial class MainViewModel(
         }
 
         using var semaphore = new SemaphoreSlim(4, 4);
-        var progress = new Progress<(string Path, GitStatusInfo Status)>(update =>
+        IProgress<(string Path, GitStatusInfo Status)> progress = new Progress<(string Path, GitStatusInfo Status)>(update =>
         {
             SolutionInfo? current = FindSolution(update.Path);
             if (current is null)
