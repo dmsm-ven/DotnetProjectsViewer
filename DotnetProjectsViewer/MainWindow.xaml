@@ -105,8 +105,7 @@
                                             <Image Width="24"
                                                    Height="24"
                                                    VerticalAlignment="Center"
-                                                   Stretch="Uniform"
-                                                   Source="{Binding IconPath}">
+                                                   Stretch="Uniform">
                                                 <Image.Style>
                                                     <Style TargetType="Image">
                                                         <Setter Property="Source" Value="{Binding IconPath}" />
