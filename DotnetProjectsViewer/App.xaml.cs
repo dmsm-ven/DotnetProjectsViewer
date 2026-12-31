@@ -61,16 +61,16 @@ public partial class App : Application
                 .GetRequiredService<DatabaseInitializer>()
                 .InitializeAsync();
 
-            MainViewModel mainViewModel = _host.Services.GetRequiredService<MainViewModel>();
-            await mainViewModel.InitializeAsync();
-
             MainWindow mainWindow = _host.Services.GetRequiredService<MainWindow>();
             mainWindow.Show();
+
+            MainViewModel mainViewModel = _host.Services.GetRequiredService<MainViewModel>();
+            await mainViewModel.InitializeAsync();
         }
         catch (Exception exception)
         {
             MessageBox.Show(
-                $"The application could not be started.\n\n{exception.Message}",
+                $"The application could not be started.\\n\\n{exception.Message}",
                 "Startup error",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
