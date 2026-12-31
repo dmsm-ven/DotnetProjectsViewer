@@ -10,6 +10,8 @@ public sealed record SolutionInfo(
         .Where(project => project.Type.Equals("WPF", StringComparison.OrdinalIgnoreCase))
         .ToArray();
 
+    public GitStatusInfo GitStatus { get; init; } = GitStatusInfo.NotInGit;
+
     public bool HasProjects => Projects.Count > 0;
 
     public string? IconPath => Projects
@@ -111,6 +113,7 @@ public sealed record SolutionInfo(
             }
 
             tags.Add(SolutionFormat);
+            tags.Add(GitStatus.Display);
             return tags.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         }
     }
