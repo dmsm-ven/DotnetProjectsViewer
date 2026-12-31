@@ -39,15 +39,12 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel>
-                    <TextBlock Text="DotnetProjectsViewer" FontSize="26" FontWeight="SemiBold" />
                     <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
                         <TextBlock FontSize="13" FontWeight="SemiBold" Text="{Binding LatestDotnetVersion}" />
                         <TextBlock Margin="10,0,0,0" FontSize="12" VerticalAlignment="Center"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                    Text="{Binding LatestDotnetCheckedAt}" />
                     </StackPanel>
-                    <TextBlock Margin="0,6,0,8" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                               Text="Monitor target frameworks across your local .NET solutions." />
                     <ItemsControl ItemsSource="{Binding RootSummaries}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -66,7 +63,7 @@
                            VerticalAlignment="Top"
                            Appearance="Primary"
                            Icon="{ui:SymbolIcon FolderAdd24}"
-                           Content="Add folder"
+                           Content="Add root folder"
                            Click="AddFolder_Click" />
             </Grid>
 
