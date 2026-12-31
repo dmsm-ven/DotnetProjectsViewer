@@ -18,6 +18,7 @@ public sealed class GitHubAuthenticationService(
     private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("DotnetProjectsViewer.GitHubToken.v1");
 
     private readonly HttpClient _httpClient = httpClientFactory.CreateClient();
+    private readonly SemaphoreSlim _tokenRefreshLock = new(1, 1);
     private string? _accessToken;
     private DateTimeOffset _accessTokenExpiresAt;
 
@@ -152,80 +153,95 @@ public sealed class GitHubAuthenticationService(
             return _accessToken;
         }
 
-        if (!File.Exists(RefreshTokenPath))
-        {
-            return null;
-        }
-
-        string refreshToken;
-
+        await _tokenRefreshLock.WaitAsync(cancellationToken);
         try
         {
-            byte[] encrypted = await File.ReadAllBytesAsync(RefreshTokenPath, cancellationToken);
-            byte[] decrypted = ProtectedData.Unprotect(
-                encrypted,
-                Entropy,
-                DataProtectionScope.CurrentUser);
-            refreshToken = Encoding.UTF8.GetString(decrypted);
-        }
-        catch (Exception exception) when (
-            exception is CryptographicException or IOException or UnauthorizedAccessException)
-        {
-            DeleteStoredCredentials();
-            return null;
-        }
-
-        using var request = new HttpRequestMessage(HttpMethod.Post, TokenEndpoint)
-        {
-            Content = new FormUrlEncodedContent(
-            [
-                new KeyValuePair<string, string>("client_id", ClientId),
-                new KeyValuePair<string, string>("grant_type", "refresh_token"),
-                new KeyValuePair<string, string>("refresh_token", refreshToken)
-            ])
-        };
-
-        request.Headers.Accept.ParseAdd("application/json");
-
-        using HttpResponseMessage response = await _httpClient.SendAsync(request, cancellationToken);
-        string responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
-
-        if (!response.IsSuccessStatusCode)
-        {
-            if (response.StatusCode is System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.Unauthorized)
+            // Another solution may already have refreshed the token while this call was waiting.
+            if (!string.IsNullOrWhiteSpace(_accessToken) &&
+                _accessTokenExpiresAt > DateTimeOffset.UtcNow.AddMinutes(2))
             {
-                DeleteStoredCredentials();
+                return _accessToken;
             }
 
-            return null;
-        }
+            if (!File.Exists(RefreshTokenPath))
+            {
+                return null;
+            }
 
-        using JsonDocument document = JsonDocument.Parse(responseContent);
-        JsonElement root = document.RootElement;
+            string refreshToken;
 
-        if (!root.TryGetProperty("access_token", out JsonElement accessTokenElement))
-        {
-            string error = ReadString(root, "error") ?? "unknown_error";
-
-            if (error is "bad_refresh_token" or "invalid_grant")
+            try
+            {
+                byte[] encrypted = await File.ReadAllBytesAsync(RefreshTokenPath, cancellationToken);
+                byte[] decrypted = ProtectedData.Unprotect(
+                    encrypted,
+                    Entropy,
+                    DataProtectionScope.CurrentUser);
+                refreshToken = Encoding.UTF8.GetString(decrypted);
+            }
+            catch (Exception exception) when (
+                exception is CryptographicException or IOException or UnauthorizedAccessException)
             {
                 DeleteStoredCredentials();
                 return null;
             }
 
-            throw new InvalidOperationException($"GitHub token refresh failed: {error}.");
+            using var request = new HttpRequestMessage(HttpMethod.Post, TokenEndpoint)
+            {
+                Content = new FormUrlEncodedContent(
+                [
+                    new KeyValuePair<string, string>("client_id", ClientId),
+                    new KeyValuePair<string, string>("grant_type", "refresh_token"),
+                    new KeyValuePair<string, string>("refresh_token", refreshToken)
+                ])
+            };
+
+            request.Headers.Accept.ParseAdd("application/json");
+
+            using HttpResponseMessage response = await _httpClient.SendAsync(request, cancellationToken);
+            string responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                if (response.StatusCode is System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.Unauthorized)
+                {
+                    DeleteStoredCredentials();
+                }
+
+                return null;
+            }
+
+            using JsonDocument document = JsonDocument.Parse(responseContent);
+            JsonElement root = document.RootElement;
+
+            if (!root.TryGetProperty("access_token", out JsonElement accessTokenElement))
+            {
+                string error = ReadString(root, "error") ?? "unknown_error";
+
+                if (error is "bad_refresh_token" or "invalid_grant")
+                {
+                    DeleteStoredCredentials();
+                    return null;
+                }
+
+                throw new InvalidOperationException($"GitHub token refresh failed: {error}.");
+            }
+
+            _accessToken = accessTokenElement.GetString();
+            _accessTokenExpiresAt = DateTimeOffset.UtcNow.AddSeconds(ReadInt(root, "expires_in", 28_800));
+
+            string? rotatedRefreshToken = ReadString(root, "refresh_token");
+            if (!string.IsNullOrWhiteSpace(rotatedRefreshToken))
+            {
+                await SaveRefreshTokenAsync(rotatedRefreshToken, cancellationToken);
+            }
+
+            return _accessToken;
         }
-
-        _accessToken = accessTokenElement.GetString();
-        _accessTokenExpiresAt = DateTimeOffset.UtcNow.AddSeconds(ReadInt(root, "expires_in", 28_800));
-
-        string? rotatedRefreshToken = ReadString(root, "refresh_token");
-        if (!string.IsNullOrWhiteSpace(rotatedRefreshToken))
+        finally
         {
-            await SaveRefreshTokenAsync(rotatedRefreshToken, cancellationToken);
+            _tokenRefreshLock.Release();
         }
-
-        return _accessToken;
     }
 
     private async Task SaveRefreshTokenAsync(string refreshToken, CancellationToken cancellationToken)
