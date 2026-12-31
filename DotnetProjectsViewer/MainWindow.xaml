@@ -172,7 +172,7 @@
                 <DockPanel Margin="0,0,0,12">
                     <TextBlock FontSize="16" FontWeight="SemiBold" Margin="0,0,20,0" Text="Solutions" />
                     <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                               Text="{Binding FilteredSolutionCount, StringFormat={}{0} shown} / {Binding TotalSolutionCount, StringFormat={}{0} found}" />
+                               Text="{Binding FilteredSolutionCount, StringFormat={}{0} shown}" />
                 </DockPanel>
                 <Grid Grid.Row="1">
                     <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
