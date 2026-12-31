@@ -58,29 +58,10 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <ui:Button MinWidth="130"
-                               Height="36"
-                               Padding="14,0"
-                               Margin="0,0,8,0"
-                               VerticalAlignment="Top"
-                               Appearance="Primary"
-                               Icon="{ui:SymbolIcon ArrowClockwise24}"
-                               Content="Scan Now"
-                               Click="Rescan_Click">
-                        <ui:Button.Style>
-                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
-                                <Setter Property="IsEnabled" Value="True" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsScanning}" Value="True">
-                                        <Setter Property="IsEnabled" Value="False" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ui:Button.Style>
-                    </ui:Button>
-                    <ui:Button Width="38" Height="38" Padding="0" Margin="0,0,8,0"
-                               VerticalAlignment="Top" Appearance="Secondary" ToolTip="GitHub account" Click="GitHubMenuButton_Click">
+                <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                    <ui:Button Width="38" Height="38" Padding="0" Margin="0,0,0,8"
+                               HorizontalAlignment="Right" Appearance="Secondary"
+                               ToolTip="GitHub account" Click="GitHubMenuButton_Click">
                         <Path Width="20" Height="20" Stretch="Uniform" Fill="{DynamicResource TextFillColorPrimaryBrush}" Data="{StaticResource GitHubMarkGeometry}" />
                         <ui:Button.ContextMenu>
                             <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
@@ -111,14 +92,36 @@
                             </ContextMenu>
                         </ui:Button.ContextMenu>
                     </ui:Button>
-                    <ui:Button MinWidth="150"
-                               Height="36"
-                               Padding="14,0"
-                               VerticalAlignment="Top"
-                               Appearance="Primary"
-                               Icon="{ui:SymbolIcon FolderAdd24}"
-                               Content="Add root folder"
-                               Click="AddFolder_Click" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <ui:Button MinWidth="130"
+                                   Height="36"
+                                   Padding="14,0"
+                                   Margin="0,0,8,0"
+                                   VerticalAlignment="Top"
+                                   Appearance="Primary"
+                                   Icon="{ui:SymbolIcon ArrowClockwise24}"
+                                   Content="Scan Now"
+                                   Click="Rescan_Click">
+                            <ui:Button.Style>
+                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                    <Setter Property="IsEnabled" Value="True" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsScanning}" Value="True">
+                                            <Setter Property="IsEnabled" Value="False" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:Button.Style>
+                        </ui:Button>
+                        <ui:Button MinWidth="150"
+                                   Height="36"
+                                   Padding="14,0"
+                                   VerticalAlignment="Top"
+                                   Appearance="Primary"
+                                   Icon="{ui:SymbolIcon FolderAdd24}"
+                                   Content="Add root folder"
+                                   Click="AddFolder_Click" />
+                    </StackPanel>
                 </StackPanel>
             </Grid>
 
@@ -407,6 +410,19 @@
                                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                                 <Path Width="13" Height="13" Margin="0,0,5,0" Stretch="Uniform"
                                                                       Fill="White" Data="{StaticResource GitHubMarkGeometry}" />
+                                                                <ui:ProgressRing Width="13" Height="13" Margin="0,0,5,0"
+                                                                                 IsIndeterminate="True">
+                                                                    <ui:ProgressRing.Style>
+                                                                        <Style TargetType="ui:ProgressRing">
+                                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsGitStatusLoading}" Value="True">
+                                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </ui:ProgressRing.Style>
+                                                                </ui:ProgressRing>
                                                                 <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="White"
                                                                            Text="{Binding GitStatus.Display}" />
                                                             </StackPanel>
