@@ -14,6 +14,10 @@ public sealed record SolutionInfo(
 
     public bool IsGitStatusLoading { get; init; } = true;
 
+    public bool IsDetailsLoading { get; init; } = true;
+
+    public string? DetailsError { get; init; }
+
     public bool HasProjects => Projects.Count > 0;
 
     public string? IconPath => Projects
@@ -43,7 +47,9 @@ public sealed record SolutionInfo(
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
 
-            return versions.Length == 0 ? ".NET version not specified" : string.Join(" / ", versions);
+            return versions.Length == 0
+                ? IsDetailsLoading ? "Loading project details..." : ".NET version not specified"
+                : string.Join(" / ", versions);
         }
     }
 
