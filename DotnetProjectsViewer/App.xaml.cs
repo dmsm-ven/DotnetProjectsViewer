@@ -46,6 +46,9 @@ public partial class App : Application
                     services.AddSingleton<DatabaseInitializer>();
                     services.AddSingleton<ScanRootService>();
                     services.AddSingleton<SolutionScanner>();
+                    services.AddHttpClient();
+                    services.AddSingleton<GitHubAuthenticationService>();
+                    services.AddSingleton<GitHubStatusService>();
                     services.AddHttpClient<DotnetVersionService>();
                     services.AddSingleton<MainViewModel>();
                     services.AddSingleton<MainWindow>();
