@@ -233,7 +233,7 @@
                         </TextBlock.Style>
                     </TextBlock>
                     <ui:DynamicScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding FilteredSolutions}">
+                        <ItemsControl ItemsSource="{Binding FilteredSolutions}" Margin="0,0,14,0">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <ui:CardExpander Margin="0,0,0,6"
@@ -288,6 +288,7 @@
                                                         </Border.Style>
                                                         <ui:Badge Background="Transparent" Foreground="White" Padding="0">
                                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <ui:SymbolIcon Symbol="Rocket24" Width="13" Height="13" Margin="0,0,5,0" Foreground="White" />
                                                                 <TextBlock Margin="0,0,4,0" FontSize="12" FontWeight="Bold" VerticalAlignment="Center">
                                                                     <TextBlock.Style>
                                                                         <Style TargetType="TextBlock">
@@ -334,6 +335,7 @@
                                                         </Border.Style>
                                                         <ui:Badge Background="Transparent" Foreground="White" Padding="0">
                                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <ui:SymbolIcon Symbol="Code24" Width="13" Height="13" Margin="0,0,5,0" Foreground="White" />
                                                                 <TextBlock Margin="0,0,4,0" FontSize="12" FontWeight="Bold" VerticalAlignment="Center">
                                                                     <TextBlock.Style>
                                                                         <Style TargetType="TextBlock">
@@ -365,6 +367,7 @@
                                                         </Border.Style>
                                                         <ui:Badge Background="Transparent" Foreground="White" Padding="0">
                                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <ui:SymbolIcon Symbol="Document24" Width="13" Height="13" Margin="0,0,5,0" Foreground="White" />
                                                                 <TextBlock Margin="0,0,4,0" FontSize="12" FontWeight="Bold" VerticalAlignment="Center">
                                                                     <TextBlock.Style>
                                                                         <Style TargetType="TextBlock">
