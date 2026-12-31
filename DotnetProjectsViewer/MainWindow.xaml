@@ -129,7 +129,7 @@
                                                            Text="{Binding Name}" />
                                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="16,0,8,0"
                                                             VerticalAlignment="Center">
-                                                    <ui:Badge Padding="7,3" Margin="0,0,6,0" Background="#FFD71920" Foreground="White">
+                                                    <ui:Badge Padding="7,3" Margin="0,0,6,0" Foreground="White">
                                                         <ui:Badge.Style>
                                                             <Style TargetType="ui:Badge">
                                                                 <Setter Property="Visibility" Value="Visible" />
@@ -173,7 +173,7 @@
                                                         </StackPanel>
                                                     </ui:Badge>
 
-                                                    <ui:Badge Padding="7,3" Margin="0,0,6,0" Background="#FFD71920" Foreground="White">
+                                                    <ui:Badge Padding="7,3" Margin="0,0,6,0" Foreground="White">
                                                         <ui:Badge.Style>
                                                             <Style TargetType="ui:Badge">
                                                                 <Setter Property="Background" Value="#FFD71920" />
@@ -203,7 +203,7 @@
                                                         </StackPanel>
                                                     </ui:Badge>
 
-                                                    <ui:Badge Padding="7,3" Margin="0,0,8,0" Background="#FFD71920" Foreground="White">
+                                                    <ui:Badge Padding="7,3" Margin="0,0,8,0" Foreground="White">
                                                         <ui:Badge.Style>
                                                             <Style TargetType="ui:Badge">
                                                                 <Setter Property="Background" Value="#FFD71920" />
