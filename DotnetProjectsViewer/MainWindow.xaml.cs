@@ -3,10 +3,11 @@ using System.IO;
 using System.Windows;
 using DotnetProjectsViewer.ViewModels;
 using Microsoft.Win32;
+using Wpf.Ui.Controls;
 
 namespace DotnetProjectsViewer;
 
-public partial class MainWindow : Window
+public partial class MainWindow : FluentWindow
 {
     private readonly MainViewModel _viewModel;
 
