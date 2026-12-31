@@ -27,6 +27,16 @@
                 <TextBlock Text="DotnetProjectsViewer"
                            FontSize="26"
                            FontWeight="SemiBold" />
+                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                    <TextBlock FontSize="13"
+                               FontWeight="SemiBold"
+                               Text="{Binding LatestDotnetVersion}" />
+                    <TextBlock Margin="10,0,0,0"
+                               FontSize="12"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                               Text="{Binding LatestDotnetCheckedAt}" />
+                </StackPanel>
                 <TextBlock Margin="0,6,0,8"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                            Text="Monitor target frameworks across your local .NET solutions." />
@@ -124,11 +134,18 @@
                                                        VerticalAlignment="Center"
                                                        FontWeight="SemiBold"
                                                        Text="{Binding Name}" />
-                                            <TextBlock Grid.Column="2"
-                                                       Margin="16,0,8,0"
-                                                       VerticalAlignment="Center"
-                                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                       Text="{Binding Projects.Count, StringFormat={}{0} project(s)}" />
+                                            <StackPanel Grid.Column="2"
+                                                        Orientation="Horizontal"
+                                                        Margin="16,0,8,0"
+                                                        VerticalAlignment="Center">
+                                                <TextBlock FontSize="13"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{Binding IsLatestDotnet, Converter={x:Static BooleanToVisibilityConverter}}" />
+                                                <TextBlock VerticalAlignment="Center"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                           Text="{Binding Projects.Count, StringFormat={}{0} project(s)}" />
+                                            </StackPanel>
                                         </Grid>
                                     </Expander.Header>
 
@@ -174,6 +191,11 @@
                                                                    VerticalAlignment="Center"
                                                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                                                    Text="{Binding Type}" />
+                                                        <TextBlock Grid.Column="2"
+                                                                   Margin="12,20,0,0"
+                                                                   FontSize="11"
+                                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                                   Text="{Binding TargetFrameworks, Converter={x:Static ObjectToStringConverter}}" />
                                                     </Grid>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
