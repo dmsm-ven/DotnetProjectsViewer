@@ -182,6 +182,8 @@ public sealed class SolutionScanner
         string projectType = "Class Library";
         string? iconPath = null;
         IReadOnlyList<string> targetFrameworks = [];
+        bool? publishReadyToRun = null;
+        string? runtimeIdentifier = null;
 
         try
         {
@@ -230,6 +232,21 @@ public sealed class SolutionScanner
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
 
+            string readyToRunValue = GetProperty("PublishReadyToRun");
+            if (bool.TryParse(readyToRunValue, out bool parsedReadyToRun))
+            {
+                publishReadyToRun = parsedReadyToRun;
+            }
+
+            runtimeIdentifier = GetProperty("RuntimeIdentifier");
+            if (string.IsNullOrWhiteSpace(runtimeIdentifier))
+            {
+                string runtimeIdentifiers = GetProperty("RuntimeIdentifiers");
+                runtimeIdentifier = string.IsNullOrWhiteSpace(runtimeIdentifiers)
+                    ? null
+                    : string.Join(", ", runtimeIdentifiers.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+            }
+
             string configuredIcon = GetProperty("ApplicationIcon");
             if (!string.IsNullOrWhiteSpace(configuredIcon) &&
                 !configuredIcon.Contains("$(", StringComparison.Ordinal))
@@ -254,6 +271,14 @@ public sealed class SolutionScanner
                 int.TryParse(match.Groups["major"].Value, out int major) &&
                 major == latestMajorVersion);
 
-        return new ProjectInfo(projectName, projectPath, projectType, iconPath, targetFrameworks, isLatestDotnet);
+        return new ProjectInfo(
+            projectName,
+            projectPath,
+            projectType,
+            iconPath,
+            targetFrameworks,
+            isLatestDotnet,
+            publishReadyToRun,
+            runtimeIdentifier);
     }
 }
