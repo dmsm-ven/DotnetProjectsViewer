@@ -30,7 +30,6 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <Grid>
@@ -124,13 +123,18 @@
                                                 </Image>
                                                 <TextBlock Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold"
                                                            Text="{Binding Name}" />
-                                                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="16,0,8,0"
+                                                <StackPanel Grid.Column="2"
+                                                            Orientation="Horizontal"
+                                                            Margin="16,0,8,0"
                                                             VerticalAlignment="Center">
-                                                    <ui:Badge Padding="7,3" Margin="0,0,6,0" Foreground="White">
-                                                        <ui:Badge.Style>
-                                                            <Style TargetType="ui:Badge">
-                                                                <Setter Property="Visibility" Value="Visible" />
+                                                    <Border Padding="7,4"
+                                                            Margin="0,0,6,0"
+                                                            CornerRadius="4"
+                                                            VerticalAlignment="Center">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
                                                                 <Setter Property="Background" Value="#FFD71920" />
+                                                                <Setter Property="Visibility" Value="Visible" />
                                                                 <Style.Triggers>
                                                                     <DataTrigger Binding="{Binding HasWpfProject}" Value="False">
                                                                         <Setter Property="Visibility" Value="Collapsed" />
@@ -140,39 +144,41 @@
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>
-                                                        </ui:Badge.Style>
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Margin="0,0,4,0" FontWeight="Bold">
-                                                                <TextBlock.Style>
-                                                                    <Style TargetType="TextBlock">
-                                                                        <Setter Property="Text" Value="✕" />
-                                                                        <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding BuildSettingsIsGreen}" Value="True">
-                                                                                <Setter Property="Text" Value="✓" />
-                                                                            </DataTrigger>
-                                                                        </Style.Triggers>
-                                                                    </Style>
-                                                                </TextBlock.Style>
-                                                            </TextBlock>
-                                                            <TextBlock FontSize="10" FontWeight="SemiBold"
-                                                                       Text="{Binding BuildSettingsDisplay}">
-                                                                <TextBlock.Style>
-                                                                    <Style TargetType="TextBlock">
-                                                                        <Setter Property="Foreground" Value="White" />
-                                                                        <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding HasUnsetReadyToRun}" Value="True">
-                                                                                <Setter Property="TextDecorations" Value="Strikethrough" />
-                                                                            </DataTrigger>
-                                                                        </Style.Triggers>
-                                                                    </Style>
-                                                                </TextBlock.Style>
-                                                            </TextBlock>
-                                                        </StackPanel>
-                                                    </ui:Badge>
+                                                        </Border.Style>
+                                                        <ui:Badge Background="Transparent" Foreground="White" Padding="0">
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <TextBlock Margin="0,0,4,0" FontSize="12" FontWeight="Bold" VerticalAlignment="Center">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Text" Value="✕" />
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding BuildSettingsIsGreen}" Value="True">
+                                                                                    <Setter Property="Text" Value="✓" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                                <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center"
+                                                                           Text="{Binding BuildSettingsDisplay}">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Foreground" Value="White" />
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding HasUnsetReadyToRun}" Value="True">
+                                                                                    <Setter Property="TextDecorations" Value="Strikethrough" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                            </StackPanel>
+                                                        </ui:Badge>
+                                                    </Border>
 
-                                                    <ui:Badge Padding="7,3" Margin="0,0,6,0" Foreground="White">
-                                                        <ui:Badge.Style>
-                                                            <Style TargetType="ui:Badge">
+                                                    <Border Padding="7,4" Margin="0,0,6,0" CornerRadius="4" VerticalAlignment="Center">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
                                                                 <Setter Property="Background" Value="#FFD71920" />
                                                                 <Style.Triggers>
                                                                     <DataTrigger Binding="{Binding IsLatestDotnet}" Value="True">
@@ -180,29 +186,30 @@
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>
-                                                        </ui:Badge.Style>
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Margin="0,0,4,0" FontWeight="Bold">
-                                                                <TextBlock.Style>
-                                                                    <Style TargetType="TextBlock">
-                                                                        <Setter Property="Text" Value="✕" />
-                                                                        <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding IsLatestDotnet}" Value="True">
-                                                                                <Setter Property="Text" Value="✓" />
-                                                                            </DataTrigger>
-                                                                        </Style.Triggers>
-                                                                    </Style>
-                                                                </TextBlock.Style>
-                                                            </TextBlock>
-                                                            <TextBlock FontSize="10" FontWeight="SemiBold"
-                                                                       Foreground="White"
-                                                                       Text="{Binding DotnetVersionDisplay}" />
-                                                        </StackPanel>
-                                                    </ui:Badge>
+                                                        </Border.Style>
+                                                        <ui:Badge Background="Transparent" Foreground="White" Padding="0">
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <TextBlock Margin="0,0,4,0" FontSize="12" FontWeight="Bold" VerticalAlignment="Center">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Text" Value="✕" />
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsLatestDotnet}" Value="True">
+                                                                                    <Setter Property="Text" Value="✓" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                                <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center"
+                                                                           Text="{Binding DotnetVersionDisplay}" />
+                                                            </StackPanel>
+                                                        </ui:Badge>
+                                                    </Border>
 
-                                                    <ui:Badge Padding="7,3" Margin="0,0,8,0" Foreground="White">
-                                                        <ui:Badge.Style>
-                                                            <Style TargetType="ui:Badge">
+                                                    <Border Padding="7,4" Margin="0,0,8,0" CornerRadius="4" VerticalAlignment="Center">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
                                                                 <Setter Property="Background" Value="#FFD71920" />
                                                                 <Style.Triggers>
                                                                     <DataTrigger Binding="{Binding SolutionFormat}" Value="SLNX">
@@ -210,36 +217,39 @@
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>
-                                                        </ui:Badge.Style>
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Margin="0,0,4,0" FontWeight="Bold">
-                                                                <TextBlock.Style>
-                                                                    <Style TargetType="TextBlock">
-                                                                        <Setter Property="Text" Value="✕" />
-                                                                        <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding SolutionFormat}" Value="SLNX">
-                                                                                <Setter Property="Text" Value="✓" />
-                                                                            </DataTrigger>
-                                                                        </Style.Triggers>
-                                                                    </Style>
-                                                                </TextBlock.Style>
-                                                            </TextBlock>
-                                                            <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="White">
-                                                                <TextBlock.Style>
-                                                                    <Style TargetType="TextBlock">
-                                                                        <Setter Property="Text" Value="SLN" />
-                                                                        <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding SolutionFormat}" Value="SLNX">
-                                                                                <Setter Property="Text" Value="SLNX" />
-                                                                            </DataTrigger>
-                                                                        </Style.Triggers>
-                                                                    </Style>
-                                                                </TextBlock.Style>
-                                                            </TextBlock>
-                                                        </StackPanel>
-                                                    </ui:Badge>
+                                                        </Border.Style>
+                                                        <ui:Badge Background="Transparent" Foreground="White" Padding="0">
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <TextBlock Margin="0,0,4,0" FontSize="12" FontWeight="Bold" VerticalAlignment="Center">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Text" Value="✕" />
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding SolutionFormat}" Value="SLNX">
+                                                                                    <Setter Property="Text" Value="✓" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                                <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Text" Value="SLN" />
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding SolutionFormat}" Value="SLNX">
+                                                                                    <Setter Property="Text" Value="SLNX" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                            </StackPanel>
+                                                        </ui:Badge>
+                                                    </Border>
 
-                                                    <TextBlock VerticalAlignment="Center" FontSize="12"
+                                                    <TextBlock VerticalAlignment="Center"
+                                                               FontSize="12"
                                                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                                                Text="{Binding Projects.Count, StringFormat={}{0} project(s)}" />
                                                 </StackPanel>
@@ -307,21 +317,6 @@
                 </Grid>
             </Grid>
 
-            <StackPanel Grid.Row="2">
-                <Grid Margin="0,0,0,6">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                               Text="{Binding StatusMessage}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Grid.Column="1" Margin="12,0,0,0"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                               Text="{Binding ScanProgress, StringFormat={}{0:F0}%}" />
-                </Grid>
-                <ProgressBar Height="6" Minimum="0" Maximum="100" Value="{Binding ScanProgress}"
-                             IsIndeterminate="{Binding IsProgressIndeterminate}" />
-            </StackPanel>
         </Grid>
     </Grid>
 </ui:FluentWindow>
