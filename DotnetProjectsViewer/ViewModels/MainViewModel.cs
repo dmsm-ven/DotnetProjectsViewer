@@ -242,7 +242,7 @@ public partial class MainViewModel(
                      .Select(tag => new
                      {
                          Tag = tag,
-                         Category = tag is "Up to date" or "Updates available" or "Not in git" or
+                         Category = tag is "Not checked" or "Up to date" or "Updates available" or "Not in git" or
                              "Access required" or "Branch not found" or "Branch differs" or "Detached HEAD" or "Check failed"
                              ? "Git"
                              : tag.StartsWith(".NET ", StringComparison.OrdinalIgnoreCase)
