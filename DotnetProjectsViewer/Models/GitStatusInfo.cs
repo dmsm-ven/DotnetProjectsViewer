@@ -2,6 +2,7 @@ namespace DotnetProjectsViewer.Models;
 
 public enum GitStatusKind
 {
+    NotChecked,
     NotInGit,
     UpToDate,
     UpdatesAvailable,
@@ -13,6 +14,8 @@ public enum GitStatusKind
 
 public sealed record GitStatusInfo(GitStatusKind Kind, string Display, string? Details = null)
 {
+    public static GitStatusInfo NotChecked { get; } = new(GitStatusKind.NotChecked, "Not checked");
+
     public bool IsSuccess => Kind == GitStatusKind.UpToDate;
 
     public static GitStatusInfo NotInGit { get; } = new(GitStatusKind.NotInGit, "Not in git");
