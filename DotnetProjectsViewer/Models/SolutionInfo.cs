@@ -10,7 +10,7 @@ public sealed record SolutionInfo(
         .Where(project => project.Type.Equals("WPF", StringComparison.OrdinalIgnoreCase))
         .ToArray();
 
-    public GitStatusInfo GitStatus { get; init; } = GitStatusInfo.NotInGit;
+    public GitStatusInfo GitStatus { get; init; } = GitStatusInfo.NotChecked;
 
     public bool HasProjects => Projects.Count > 0;
 
