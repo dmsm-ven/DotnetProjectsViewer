@@ -190,10 +190,10 @@ public partial class MainViewModel(
                 ScanProgress = roots.Count == 0 ? 80 : completedRoots * 80d / roots.Count;
             }
 
-            await CheckGitHubStatusesAsync(cancellationToken);
             ScanProgress = 100;
             RebuildBadgeFilters();
             StatusMessage = $"Scan completed. Found {Solutions.Count} solution(s) in {roots.Count} root folder(s).";
+            _ = CheckGitHubStatusesAsync(CancellationToken.None);
             OnPropertyChanged(nameof(TotalSolutionCount));
         }
         catch (OperationCanceledException)
@@ -214,12 +214,7 @@ public partial class MainViewModel(
             return;
         }
 
-        IsProgressIndeterminate = false;
-        ScanProgress = 80;
-        StatusMessage = "Checking GitHub branch status...";
-
         using var semaphore = new SemaphoreSlim(4, 4);
-        int completed = 0;
         var progress = new Progress<(int Index, GitStatusInfo Status)>(update =>
         {
             SolutionInfo solution = Solutions[update.Index];
@@ -247,10 +242,6 @@ public partial class MainViewModel(
             {
                 FilteredSolutions[filteredIndex] = updatedSolution;
             }
-
-            completed++;
-            ScanProgress = 80 + completed * 20d / Solutions.Count;
-            StatusMessage = $"Checking GitHub branch status... {completed}/{Solutions.Count}";
         });
 
         try
@@ -266,9 +257,13 @@ public partial class MainViewModel(
 
             await Task.WhenAll(checks);
         }
-        finally
+        catch (OperationCanceledException)
         {
-            IsProgressIndeterminate = false;
+            // The local solution scan is already complete; GitHub checks are independent.
+        }
+        catch (Exception)
+        {
+            // A GitHub lookup failure must not interrupt the local solution list.
         }
     }
 
