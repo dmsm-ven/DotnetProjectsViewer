@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using DotnetProjectsViewer.ViewModels;
@@ -33,6 +34,28 @@ public partial class MainWindow : Window
         {
             await AddFolderSafelyAsync(folder);
         }
+    }
+
+    private void RevealInExplorer_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: DotnetProjectsViewer.Models.SolutionInfo solution })
+        {
+            return;
+        }
+
+        if (!File.Exists(solution.Path))
+        {
+            MessageBox.Show("The solution file could not be found.", "File not found",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = "explorer.exe",
+            Arguments = $"/select,\\"{solution.Path}\\"",
+            UseShellExecute = true
+        });
     }
 
     private void Window_DragOver(object sender, DragEventArgs e)
