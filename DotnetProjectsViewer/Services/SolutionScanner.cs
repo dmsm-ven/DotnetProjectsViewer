@@ -16,8 +16,13 @@ public sealed class SolutionScanner
         "^Project\\(\"[^\"]+\"\\)\\s*=\\s*\"(?<name>[^\"]+)\",\\s*\"(?<path>[^\"]+\\.csproj)\"",
         RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.Multiline);
 
+    private static readonly Regex NetVersionRegex = new(
+        "^net(?<major>\\d+)(?:\\.\\d+)?(?:-|$)",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
     public async Task<IReadOnlyList<SolutionInfo>> ScanRootAsync(
         string rootPath,
+        int latestMajorVersion,
         IProgress<ScanProgress>? progress = null,
         int alreadyFound = 0,
         CancellationToken cancellationToken = default)
@@ -60,7 +65,7 @@ public sealed class SolutionScanner
                 }
 
                 projects.Add(await Task.Run(
-                    () => ReadProjectInfo(projectPath),
+                    () => ReadProjectInfo(projectPath, latestMajorVersion),
                     cancellationToken));
             }
 
@@ -171,11 +176,12 @@ public sealed class SolutionScanner
         }
     }
 
-    private static ProjectInfo ReadProjectInfo(string projectPath)
+    private static ProjectInfo ReadProjectInfo(string projectPath, int latestMajorVersion)
     {
         string projectName = Path.GetFileNameWithoutExtension(projectPath);
         string projectType = "Class Library";
         string? iconPath = null;
+        IReadOnlyList<string> targetFrameworks = [];
 
         try
         {
@@ -213,6 +219,17 @@ public sealed class SolutionScanner
                 projectType = "Console";
             }
 
+            string frameworksValue = GetProperty("TargetFrameworks");
+            if (string.IsNullOrWhiteSpace(frameworksValue))
+            {
+                frameworksValue = GetProperty("TargetFramework");
+            }
+
+            targetFrameworks = frameworksValue
+                .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
             string configuredIcon = GetProperty("ApplicationIcon");
             if (!string.IsNullOrWhiteSpace(configuredIcon) &&
                 !configuredIcon.Contains("$(", StringComparison.Ordinal))
@@ -231,6 +248,12 @@ public sealed class SolutionScanner
             projectType = "Unknown";
         }
 
-        return new ProjectInfo(projectName, projectPath, projectType, iconPath);
+        bool isLatestDotnet = targetFrameworks.Count > 0 &&
+            targetFrameworks.All(framework =>
+                NetVersionRegex.Match(framework) is { Success: true } match &&
+                int.TryParse(match.Groups["major"].Value, out int major) &&
+                major == latestMajorVersion);
+
+        return new ProjectInfo(projectName, projectPath, projectType, iconPath, targetFrameworks, isLatestDotnet);
     }
 }
