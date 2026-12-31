@@ -12,6 +12,8 @@ public sealed record SolutionInfo(
 
     public GitStatusInfo GitStatus { get; init; } = GitStatusInfo.NotChecked;
 
+    public bool IsGitStatusLoading { get; init; } = true;
+
     public bool HasProjects => Projects.Count > 0;
 
     public string? IconPath => Projects
