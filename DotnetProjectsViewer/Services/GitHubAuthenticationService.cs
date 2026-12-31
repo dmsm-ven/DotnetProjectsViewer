@@ -21,7 +21,7 @@ public sealed class GitHubAuthenticationService(
     private string? _accessToken;
     private DateTimeOffset _accessTokenExpiresAt;
 
-    private string RefreshTokenPath => Path.Combine(appPaths.RoamingDirectory, "github-refresh-token.dat");
+    private string RefreshTokenPath => Path.Combine(appPaths.LocalDirectory, "github-refresh-token.dat");
 
     public bool HasStoredCredentials => File.Exists(RefreshTokenPath);
 
