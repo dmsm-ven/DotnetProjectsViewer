@@ -212,15 +212,20 @@ public partial class MainViewModel(
         IsProgressIndeterminate = true;
         StatusMessage = "Checking GitHub branch status...";
 
-        for (int index = 0; index < Solutions.Count; index++)
+        try
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            SolutionInfo solution = Solutions[index];
-            GitStatusInfo gitStatus = await gitHubStatusService.GetStatusAsync(solution.Path, cancellationToken);
-            Solutions[index] = solution with { GitStatus = gitStatus };
+            for (int index = 0; index < Solutions.Count; index++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                SolutionInfo solution = Solutions[index];
+                GitStatusInfo gitStatus = await gitHubStatusService.GetStatusAsync(solution.Path, cancellationToken);
+                Solutions[index] = solution with { GitStatus = gitStatus };
+            }
         }
-
-        IsProgressIndeterminate = false;
+        finally
+        {
+            IsProgressIndeterminate = false;
+        }
     }
 
     private void RebuildBadgeFilters()
