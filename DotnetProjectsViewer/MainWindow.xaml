@@ -177,7 +177,7 @@
                          Minimum="0"
                          Maximum="100"
                          Value="{Binding ScanProgress}"
-                         IsIndeterminate="{Binding IsScanning}" />
+                         IsIndeterminate="False" />
         </StackPanel>
     </Grid>
 </Window>
