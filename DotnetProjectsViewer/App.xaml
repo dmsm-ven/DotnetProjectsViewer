@@ -5,7 +5,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Assets/PlaceholderIcons.xaml" />
-                <ui:ThemesDictionary Theme="Light"
+                <ui:ThemesDictionary Theme="Dark"
                                      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" />
                 <ui:ControlsDictionary
                     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" />
