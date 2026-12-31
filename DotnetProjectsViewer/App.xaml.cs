@@ -44,6 +44,7 @@ public partial class App : Application
                 {
                     services.AddSingleton<AppPaths>();
                     services.AddSingleton<DatabaseInitializer>();
+                    services.AddSingleton<ScanRootService>();
                     services.AddHttpClient<DotnetVersionService>();
                     services.AddSingleton<MainViewModel>();
                     services.AddSingleton<MainWindow>();
@@ -58,6 +59,9 @@ public partial class App : Application
             await _host.Services
                 .GetRequiredService<DatabaseInitializer>()
                 .InitializeAsync();
+
+            MainViewModel mainViewModel = _host.Services.GetRequiredService<MainViewModel>();
+            await mainViewModel.LoadRootsAsync();
 
             MainWindow mainWindow = _host.Services.GetRequiredService<MainWindow>();
             mainWindow.Show();
