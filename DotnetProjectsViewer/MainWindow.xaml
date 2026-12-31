@@ -78,6 +78,14 @@
                             </Style>
                         </ui:Button.Style>
                     </ui:Button>
+                    <ui:Button MinWidth="130"
+                               Height="36"
+                               Padding="12,0"
+                               Margin="0,0,8,0"
+                               VerticalAlignment="Top"
+                               Appearance="Secondary"
+                               Content="{Binding GitHubButtonText}"
+                               Click="ConnectGitHub_Click" />
                     <ui:Button MinWidth="150"
                                Height="36"
                                Padding="14,0"
@@ -89,8 +97,7 @@
                 </StackPanel>
             </Grid>
 
-            <GroupBox Grid.Row="1" Header="Badge filters" Margin="0,14,0,0" Padding="8,6">
-                <ItemsControl ItemsSource="{Binding BadgeFilterGroups}">
+            <ItemsControl Grid.Row="1" Margin="0,14,0,0" ItemsSource="{Binding BadgeFilterGroups}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel Orientation="Horizontal" />
@@ -162,7 +169,6 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-            </GroupBox>
 
             <Grid Grid.Row="2" Margin="0,14,0,16">
                 <Grid.RowDefinitions>
@@ -347,6 +353,25 @@
                                                                     </TextBlock.Style>
                                                                 </TextBlock>
                                                             </StackPanel>
+                                                        </ui:Badge>
+                                                    </Border>
+
+                                                    <Border Padding="7,4" Margin="0,0,8,0" CornerRadius="4"
+                                                            VerticalAlignment="Center"
+                                                            ToolTip="{Binding GitStatus.Details}">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="#FFE87500" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding GitStatus.IsSuccess}" Value="True">
+                                                                        <Setter Property="Background" Value="#FF2E7D32" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <ui:Badge Background="Transparent" Foreground="White" Padding="0">
+                                                            <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="White"
+                                                                       Text="{Binding GitStatus.Display}" />
                                                         </ui:Badge>
                                                     </Border>
 
