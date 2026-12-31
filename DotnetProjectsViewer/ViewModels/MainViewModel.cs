@@ -1,7 +1,8 @@
-using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using DotnetProjectsViewer.Models;
 using DotnetProjectsViewer.Services;
+using System.Collections.ObjectModel;
+using System.IO;
 
 namespace DotnetProjectsViewer.ViewModels;
 
