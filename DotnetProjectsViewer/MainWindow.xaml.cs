@@ -64,7 +64,7 @@ public partial class MainWindow : FluentWindow
             try { Clipboard.SetText(session.UserCode); }
             catch (System.Runtime.InteropServices.ExternalException) { }
             MessageBox.Show(
-                $"GitHub opened in your browser.\\n\\nEnter this one-time code:\\n\\n{session.UserCode}\\n\\nThe code has also been copied to the clipboard. After authorizing the app, return here.",
+                $"GitHub opened in your browser.\n\nEnter this one-time code:\n\n{session.UserCode}\\n\\nThe code has also been copied to the clipboard. After authorizing the app, return here.",
                 "Sign in to GitHub", MessageBoxButton.OK, MessageBoxImage.Information);
             bool connected = await _viewModel.CompleteGitHubSignInAsync(session);
             if (!connected)
@@ -81,7 +81,15 @@ public partial class MainWindow : FluentWindow
         }
     }
 
-    private void SignOutGitHub_Click(object sender, RoutedEventArgs e) => _viewModel.SignOutFromGitHub();
+    private async void SignOutGitHub_Click(object sender, RoutedEventArgs e)
+    {
+        _viewModel.SignOutFromGitHub();
+        try { await _viewModel.RescanAsync(); }
+        catch (Exception exception)
+        {
+            MessageBox.Show(exception.Message, "Could not refresh GitHub status", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
 
     private void RevealInExplorer_Click(object sender, RoutedEventArgs e)
     {
