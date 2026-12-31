@@ -8,7 +8,8 @@ namespace DotnetProjectsViewer.ViewModels;
 
 public partial class MainViewModel(
     ScanRootService scanRootService,
-    SolutionScanner solutionScanner) : ObservableObject
+    SolutionScanner solutionScanner,
+    DotnetVersionService dotnetVersionService) : ObservableObject
 {
     [ObservableProperty]
     private string _applicationTitle = "DotnetProjectsViewer";
@@ -25,6 +26,14 @@ public partial class MainViewModel(
     [ObservableProperty]
     private bool _isProgressIndeterminate;
 
+    [ObservableProperty]
+    private string _latestDotnetVersion = "Checking latest .NET version...";
+
+    [ObservableProperty]
+    private string _latestDotnetCheckedAt = string.Empty;
+
+    private int _latestMajorVersion;
+
     public ObservableCollection<RootSummary> RootSummaries { get; } = [];
     public ObservableCollection<SolutionInfo> Solutions { get; } = [];
 
@@ -32,8 +41,26 @@ public partial class MainViewModel(
 
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
-        IReadOnlyList<ScanRoot> roots = await scanRootService.GetAllAsync(cancellationToken);
-        await ScanRootsAsync(roots, cancellationToken);
+        IsScanning = true;
+        IsProgressIndeterminate = true;
+        ScanProgress = 0;
+        StatusMessage = "Checking the latest .NET version...";
+
+        try
+        {
+            DotnetVersionInfo version = await dotnetVersionService.GetLatestAsync(cancellationToken);
+            _latestMajorVersion = version.MajorVersion;
+            LatestDotnetVersion = $".NET {version.ChannelVersion}";
+            LatestDotnetCheckedAt = $"Checked: {version.RetrievedAtUtc.ToLocalTime():g}";
+
+            IReadOnlyList<ScanRoot> roots = await scanRootService.GetAllAsync(cancellationToken);
+            await ScanRootsAsync(roots, cancellationToken);
+        }
+        finally
+        {
+            IsScanning = false;
+            IsProgressIndeterminate = false;
+        }
     }
 
     public async Task AddRootAsync(string path, CancellationToken cancellationToken = default)
@@ -87,6 +114,7 @@ public partial class MainViewModel(
 
                 IReadOnlyList<SolutionInfo> found = await solutionScanner.ScanRootAsync(
                     root.Path,
+                    _latestMajorVersion,
                     progress,
                     Solutions.Count,
                     cancellationToken);
