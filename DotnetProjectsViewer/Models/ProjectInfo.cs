@@ -6,4 +6,9 @@ public sealed record ProjectInfo(
     string Type,
     string? IconPath,
     IReadOnlyList<string> TargetFrameworks,
-    bool IsLatestDotnet);
+    bool IsLatestDotnet)
+{
+    public string TargetFrameworkDisplay => TargetFrameworks.Count == 0
+        ? "TFM not specified"
+        : string.Join(", ", TargetFrameworks);
+}
