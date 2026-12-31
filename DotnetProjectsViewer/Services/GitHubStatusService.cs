@@ -31,14 +31,14 @@ public sealed class GitHubStatusService(
             return GitStatusInfo.DifferentCommits with { Display = "Detached HEAD" };
         }
 
-        string? accessToken = await authenticationService.GetAccessTokenAsync(cancellationToken);
-        if (string.IsNullOrWhiteSpace(accessToken))
-        {
-            return GitStatusInfo.AccessRequired;
-        }
-
         try
         {
+            string? accessToken = await authenticationService.GetAccessTokenAsync(cancellationToken);
+            if (string.IsNullOrWhiteSpace(accessToken))
+            {
+                return GitStatusInfo.AccessRequired;
+            }
+
             string repositoryUrl =
                 $"https://api.github.com/repos/{Uri.EscapeDataString(local.Owner)}/{Uri.EscapeDataString(local.Repository)}";
 
@@ -148,6 +148,7 @@ public sealed class GitHubStatusService(
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
         request.Headers.Accept.ParseAdd("application/vnd.github+json");
         request.Headers.UserAgent.ParseAdd("DotnetProjectsViewer");
+        request.Headers.Add("X-GitHub-Api-Version", "2022-11-28");
 
         return await _httpClient.SendAsync(request, cancellationToken);
     }
