@@ -54,6 +54,7 @@ public partial class MainViewModel(
             LatestDotnetCheckedAt = $"Checked: {version.RetrievedAtUtc.ToLocalTime():g}";
 
             IReadOnlyList<ScanRoot> roots = await scanRootService.GetAllAsync(cancellationToken);
+            IsScanning = false;
             await ScanRootsAsync(roots, cancellationToken);
         }
         finally
