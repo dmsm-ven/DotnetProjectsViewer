@@ -158,43 +158,36 @@ public partial class MainViewModel(
             foreach (ScanRoot root in roots)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-
                 IsProgressIndeterminate = true;
-                var progress = new Progress<ScanProgress>(update =>
-                {
-                    IsProgressIndeterminate = update.Total == 0;
-                    StatusMessage = update.Message;
-                    int rootWeight = roots.Count == 0 ? 0 : completedRoots * 100 / roots.Count;
-                    int currentWeight = roots.Count == 0 || update.Total == 0
-                        ? 0
-                        : update.Completed * 100 / update.Total / roots.Count;
-                    ScanProgress = Math.Min(80, (rootWeight + currentWeight) * 0.8);
-                });
-
-                IReadOnlyList<SolutionInfo> found = await solutionScanner.ScanRootAsync(
-                    root.Path,
-                    _latestMajorVersion,
-                    progress,
-                    Solutions.Count,
-                    cancellationToken);
-
+                IReadOnlyList<string> solutionPaths = await solutionScanner.FindSolutionPathsAsync(
+                    root.Path, cancellationToken);
                 IsProgressIndeterminate = false;
 
-                foreach (SolutionInfo solution in found)
+                foreach (string solutionPath in solutionPaths)
                 {
-                    Solutions.Add(solution);
+                    Solutions.Add(new SolutionInfo(
+                        Path.GetFileNameWithoutExtension(solutionPath),
+                        solutionPath,
+                        root.Path,
+                        []));
                 }
 
-                RootSummaries.Add(new RootSummary(root.Path, found.Count));
+                RootSummaries.Add(new RootSummary(root.Path, solutionPaths.Count));
                 completedRoots++;
-                ScanProgress = roots.Count == 0 ? 80 : completedRoots * 80d / roots.Count;
+                ScanProgress = roots.Count == 0 ? 100 : completedRoots * 100d / roots.Count;
+                StatusMessage = $"Found {Solutions.Count} solution(s). Loading project details...";
             }
 
-            ScanProgress = 100;
             RebuildBadgeFilters();
-            StatusMessage = $"Scan completed. Found {Solutions.Count} solution(s) in {roots.Count} root folder(s).";
-            _ = CheckGitHubStatusesAsync(CancellationToken.None);
             OnPropertyChanged(nameof(TotalSolutionCount));
+            OnPropertyChanged(nameof(FilteredSolutionCount));
+            StatusMessage = $"Found {Solutions.Count} solution(s). Loading details and GitHub statuses...";
+
+            // The solution list is now visible. Details and GitHub checks continue independently.
+            _ = LoadSolutionDetailsAsync(Solutions.ToArray(), cancellationToken);
+            _ = CheckGitHubStatusesAsync(CancellationToken.None);
+
+            StatusMessage = $"Scan completed. Found {Solutions.Count} solution(s) in {roots.Count} root folder(s).";
         }
         catch (OperationCanceledException)
         {
@@ -204,88 +197,160 @@ public partial class MainViewModel(
         finally
         {
             IsScanning = false;
+            IsProgressIndeterminate = false;
+        }
+    }
+
+    private async Task LoadSolutionDetailsAsync(
+        IReadOnlyList<SolutionInfo> solutions,
+        CancellationToken cancellationToken)
+    {
+        using var semaphore = new SemaphoreSlim(4, 4);
+        var progress = new Progress<(string Path, SolutionInfo Details)>(update =>
+        {
+            ReplaceSolution(update.Path, update.Details with
+            {
+                GitStatus = FindSolution(update.Path)?.GitStatus ?? GitStatusInfo.NotChecked,
+                IsGitStatusLoading = FindSolution(update.Path)?.IsGitStatusLoading ?? true,
+                IsDetailsLoading = false
+            });
+        });
+
+        Task[] tasks = solutions.Select(async solution =>
+        {
+            await semaphore.WaitAsync(cancellationToken);
+            try
+            {
+                SolutionInfo details = await solutionScanner.ScanSolutionAsync(
+                    solution.Path, solution.RootPath, _latestMajorVersion, cancellationToken);
+                progress.Report((solution.Path, details));
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                SolutionInfo failedDetails = solution with
+                {
+                    IsDetailsLoading = false,
+                    DetailsError = exception.Message
+                };
+                progress.Report((solution.Path, failedDetails));
+            }
+            finally
+            {
+                semaphore.Release();
+            }
+        }).ToArray();
+
+        try
+        {
+            await Task.WhenAll(tasks);
+            RebuildBadgeFilters();
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer scan or application shutdown may cancel background detail loading.
         }
     }
 
     private async Task CheckGitHubStatusesAsync(CancellationToken cancellationToken)
     {
-        if (Solutions.Count == 0)
+        SolutionInfo[] solutions = Solutions.ToArray();
+        if (solutions.Length == 0)
         {
             return;
         }
 
         using var semaphore = new SemaphoreSlim(4, 4);
-        var progress = new Progress<(int Index, GitStatusInfo Status)>(update =>
+        var progress = new Progress<(string Path, GitStatusInfo Status)>(update =>
         {
-            SolutionInfo solution = Solutions[update.Index];
-            SolutionInfo updatedSolution = solution with
+            SolutionInfo? current = FindSolution(update.Path);
+            if (current is null)
+            {
+                return;
+            }
+
+            ReplaceSolution(update.Path, current with
             {
                 GitStatus = update.Status,
                 IsGitStatusLoading = false
-            };
-            Solutions[update.Index] = updatedSolution;
+            });
+        });
 
-            int filteredIndex = -1;
-            for (int index = 0; index < FilteredSolutions.Count; index++)
+        Task[] checks = solutions.Select(async solution =>
+        {
+            GitStatusInfo status;
+            try
             {
-                if (string.Equals(
-                        FilteredSolutions[index].Path,
-                        updatedSolution.Path,
-                        StringComparison.OrdinalIgnoreCase))
+                await semaphore.WaitAsync(cancellationToken);
+                try
                 {
-                    filteredIndex = index;
-                    break;
+                    status = await gitHubStatusService.GetStatusAsync(solution.Path, cancellationToken);
+                }
+                finally
+                {
+                    semaphore.Release();
                 }
             }
-
-            if (filteredIndex >= 0)
+            catch (OperationCanceledException)
             {
-                FilteredSolutions[filteredIndex] = updatedSolution;
+                throw;
             }
-        });
+            catch (Exception exception)
+            {
+                status = GitStatusInfo.CheckFailed(exception.Message);
+            }
+
+            progress.Report((solution.Path, status));
+        }).ToArray();
 
         try
         {
-            Task[] checks = Solutions
-                .Select((solution, index) => CheckSolutionGitStatusAsync(
-                    solution,
-                    index,
-                    semaphore,
-                    progress,
-                    cancellationToken))
-                .ToArray();
-
             await Task.WhenAll(checks);
+            RebuildBadgeFilters();
         }
         catch (OperationCanceledException)
         {
-            // The local solution scan is already complete; GitHub checks are independent.
-        }
-        catch (Exception)
-        {
-            // A GitHub lookup failure must not interrupt the local solution list.
+            // GitHub checks are independent from local solution discovery.
         }
     }
 
-    private async Task CheckSolutionGitStatusAsync(
-        SolutionInfo solution,
-        int index,
-        SemaphoreSlim semaphore,
-        IProgress<(int Index, GitStatusInfo Status)> progress,
-        CancellationToken cancellationToken)
+    private SolutionInfo? FindSolution(string path) =>
+        Solutions.FirstOrDefault(solution =>
+            string.Equals(solution.Path, path, StringComparison.OrdinalIgnoreCase));
+
+    private void ReplaceSolution(string path, SolutionInfo updatedSolution)
     {
-        await semaphore.WaitAsync(cancellationToken);
-        try
+        int index = -1;
+        for (int i = 0; i < Solutions.Count; i++)
         {
-            GitStatusInfo status = await gitHubStatusService.GetStatusAsync(
-                solution.Path,
-                cancellationToken);
-            progress.Report((index, status));
+            if (string.Equals(Solutions[i].Path, path, StringComparison.OrdinalIgnoreCase))
+            {
+                index = i;
+                break;
+            }
         }
-        finally
+
+        if (index < 0)
         {
-            semaphore.Release();
+            return;
         }
+
+        Solutions[index] = updatedSolution;
+
+        for (int i = 0; i < FilteredSolutions.Count; i++)
+        {
+            if (string.Equals(FilteredSolutions[i].Path, path, StringComparison.OrdinalIgnoreCase))
+            {
+                FilteredSolutions[i] = updatedSolution;
+                break;
+            }
+        }
+
+        OnPropertyChanged(nameof(TotalSolutionCount));
+        OnPropertyChanged(nameof(FilteredSolutionCount));
     }
 
     private void RebuildBadgeFilters()
