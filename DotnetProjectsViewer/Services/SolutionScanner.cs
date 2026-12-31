@@ -22,6 +22,8 @@ public sealed class SolutionScanner
         int alreadyFound = 0,
         CancellationToken cancellationToken = default)
     {
+        progress?.Report(new ScanProgress("Searching folders for .sln and .slnx files...", 0, 0, alreadyFound));
+
         string[] solutionPaths = await Task.Run(
             () => FindSolutions(rootPath, cancellationToken).ToArray(),
             cancellationToken);
