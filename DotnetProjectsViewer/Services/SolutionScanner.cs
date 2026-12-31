@@ -198,7 +198,7 @@ public sealed class SolutionScanner
             try
             {
                 XDocument xamlDocument = XDocument.Load(xamlPath);
-                XAttribute? iconAttribute = xamlDocument.DescendantsAndSelf()
+                XAttribute? iconAttribute = xamlDocument.Root?.DescendantsAndSelf()
                     .Attributes()
                     .FirstOrDefault(attribute =>
                         attribute.Name.LocalName.Equals("Icon", StringComparison.OrdinalIgnoreCase));
