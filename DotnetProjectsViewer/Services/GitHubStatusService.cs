@@ -34,10 +34,6 @@ public sealed class GitHubStatusService(
         try
         {
             string? accessToken = await authenticationService.GetAccessTokenAsync(cancellationToken);
-            if (string.IsNullOrWhiteSpace(accessToken))
-            {
-                return GitStatusInfo.AccessRequired;
-            }
 
             string repositoryUrl =
                 $"https://api.github.com/repos/{Uri.EscapeDataString(local.Owner)}/{Uri.EscapeDataString(local.Repository)}";
@@ -47,7 +43,8 @@ public sealed class GitHubStatusService(
 
             if (repositoryResponse.StatusCode == HttpStatusCode.NotFound ||
                 repositoryResponse.StatusCode == HttpStatusCode.Unauthorized ||
-                repositoryResponse.StatusCode == HttpStatusCode.Forbidden)
+                (repositoryResponse.StatusCode == HttpStatusCode.Forbidden &&
+                 !string.IsNullOrWhiteSpace(accessToken)))
             {
                 return GitStatusInfo.AccessRequired;
             }
@@ -145,7 +142,11 @@ public sealed class GitHubStatusService(
         CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        if (!string.IsNullOrWhiteSpace(accessToken))
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        }
+
         request.Headers.Accept.ParseAdd("application/vnd.github+json");
         request.Headers.UserAgent.ParseAdd("DotnetProjectsViewer");
         request.Headers.Add("X-GitHub-Api-Version", "2022-11-28");
