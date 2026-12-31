@@ -9,4 +9,7 @@ public sealed record SolutionInfo(
     public string? IconPath => Projects
         .Select(project => project.IconPath)
         .FirstOrDefault(iconPath => !string.IsNullOrWhiteSpace(iconPath));
+
+    public bool IsLatestDotnet => Projects.Count > 0 &&
+        Projects.All(project => project.IsLatestDotnet);
 }
