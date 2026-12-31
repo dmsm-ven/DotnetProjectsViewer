@@ -149,7 +149,7 @@
                                                 <Border Padding="7,3" CornerRadius="4" Margin="0,0,8,0">
                                                     <Border.Style>
                                                         <Style TargetType="Border">
-                                                            <Setter Property="Background" Value="#FFFFE0B2" />
+                                                            <Setter Property="Background" Value="#FFB45309" />
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding SolutionFormat}" Value="SLNX">
                                                                     <Setter Property="Background" Value="#FF72996A" />
@@ -161,7 +161,7 @@
                                                         <TextBlock.Style>
                                                             <Style TargetType="TextBlock">
                                                                 <Setter Property="Text" Value="SLN" />
-                                                                <Setter Property="Foreground" Value="#FF8A4B08" />
+                                                                <Setter Property="Foreground" Value="#FFFFFFFF" />
                                                                 <Style.Triggers>
                                                                     <DataTrigger Binding="{Binding SolutionFormat}" Value="SLNX">
                                                                         <Setter Property="Text" Value="SLNX" />
