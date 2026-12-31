@@ -30,6 +30,7 @@
         <Grid Grid.Row="1" Margin="24">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
@@ -88,7 +89,82 @@
                 </StackPanel>
             </Grid>
 
-            <Grid Grid.Row="1" Margin="0,20,0,16">
+            <GroupBox Grid.Row="1" Header="Badge filters" Margin="0,14,0,0" Padding="8,6">
+                <ItemsControl ItemsSource="{Binding BadgeFilterGroups}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <GroupBox Header="{Binding Name}" Margin="0,0,10,6" Padding="6,4">
+                                <ItemsControl ItemsSource="{Binding Options}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <ToggleButton Content="{Binding Name}"
+                                                          IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                          Margin="2"
+                                                          Padding="9,4"
+                                                          MinHeight="27"
+                                                          FontSize="11"
+                                                          FontWeight="SemiBold"
+                                                          Background="{DynamicResource ControlFillColorDefaultBrush}"
+                                                          Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                                          BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                                          BorderThickness="1">
+                                                <ToggleButton.Style>
+                                                    <Style TargetType="ToggleButton">
+                                                        <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                                                        <Setter Property="BorderThickness" Value="1" />
+                                                        <Setter Property="Template">
+                                                            <Setter.Value>
+                                                                <ControlTemplate TargetType="ToggleButton">
+                                                                    <Border x:Name="ToggleBorder"
+                                                                            Background="{TemplateBinding Background}"
+                                                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                                                            CornerRadius="4"
+                                                                            Padding="{TemplateBinding Padding}">
+                                                                        <ContentPresenter HorizontalAlignment="Center"
+                                                                                          VerticalAlignment="Center" />
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsChecked" Value="True">
+                                                                            <Setter TargetName="ToggleBorder" Property="Background" Value="{DynamicResource AccentFillColorSecondaryBrush}" />
+                                                                            <Setter TargetName="ToggleBorder" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                                                            <Setter TargetName="ToggleBorder" Property="BorderThickness" Value="2" />
+                                                                        </Trigger>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter TargetName="ToggleBorder" Property="Opacity" Value="0.85" />
+                                                                        </Trigger>
+                                                                        <Trigger Property="IsEnabled" Value="False">
+                                                                            <Setter TargetName="ToggleBorder" Property="Opacity" Value="0.45" />
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Style>
+                                                </ToggleButton.Style>
+                                            </ToggleButton>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </GroupBox>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </GroupBox>
+
+            <Grid Grid.Row="2" Margin="0,14,0,16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -96,7 +172,7 @@
                 <DockPanel Margin="0,0,0,12">
                     <TextBlock FontSize="16" FontWeight="SemiBold" Margin="0,0,20,0" Text="Solutions" />
                     <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                               Text="{Binding TotalSolutionCount, StringFormat={}{0} found}" />
+                               Text="{Binding FilteredSolutionCount, StringFormat={}{0} shown} / {Binding TotalSolutionCount, StringFormat={}{0} found}" />
                 </DockPanel>
                 <Grid Grid.Row="1">
                     <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -114,7 +190,7 @@
                         </TextBlock.Style>
                     </TextBlock>
                     <ui:DynamicScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding Solutions}">
+                        <ItemsControl ItemsSource="{Binding FilteredSolutions}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <ui:CardExpander Margin="0,0,0,6"
