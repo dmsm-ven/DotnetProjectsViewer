@@ -15,6 +15,31 @@ public sealed class GitHubStatusService(
 {
     private readonly HttpClient _httpClient = httpClientFactory.CreateClient();
 
+    public Task<DateTimeOffset?> GetLastCommitDateAsync(
+        string solutionPath,
+        CancellationToken cancellationToken = default)
+    {
+        string? workingDirectory = Path.GetDirectoryName(solutionPath);
+        if (string.IsNullOrWhiteSpace(workingDirectory))
+        {
+            return Task.FromResult<DateTimeOffset?>(null);
+        }
+
+        return Task.Run(() =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            string? commitDate = RunGit(workingDirectory, "show", "-s", "--format=%cI", "HEAD");
+            return DateTimeOffset.TryParse(
+                commitDate,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal,
+                out DateTimeOffset parsedDate)
+                ? parsedDate
+                : (DateTimeOffset?)null;
+        }, cancellationToken);
+    }
+
     public async Task<GitStatusInfo> GetStatusAsync(
         string solutionPath,
         CancellationToken cancellationToken = default)
