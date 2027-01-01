@@ -223,6 +223,9 @@ public partial class MainViewModel(
             {
                 SolutionInfo details = await solutionScanner.ScanSolutionAsync(
                     solution.Path, solution.RootPath, _latestMajorVersion, cancellationToken);
+                DateTimeOffset? lastCommitDate = await gitHubStatusService.GetLastCommitDateAsync(
+                    solution.Path, cancellationToken);
+                details = details with { LastGitCommitDate = lastCommitDate };
                 progress.Report((solution.Path, details));
             }
             catch (OperationCanceledException)
@@ -374,7 +377,9 @@ public partial class MainViewModel(
                                  ? ".NET"
                                  : tag.StartsWith("ReadyToRun ", StringComparison.OrdinalIgnoreCase)
                                      ? "ReadyToRun"
-                                     : "Solution format"
+                                     : tag is "Icon available" or "Icon missing"
+                                         ? "Application icon"
+                                         : "Solution format"
                      })
                      .GroupBy(item => item.Category, item => item.Tag)
                      .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase))
