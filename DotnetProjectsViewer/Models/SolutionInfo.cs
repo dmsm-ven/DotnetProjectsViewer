@@ -132,7 +132,10 @@ public sealed record SolutionInfo(
             }
 
             tags.Add(SolutionFormat);
-            tags.Add(HasApplicationIcon ? "Icon available" : "Icon missing");
+            if (HasProjects && !IsDetailsLoading)
+            {
+                tags.Add(HasApplicationIcon ? "Icon available" : "Icon missing");
+            }
             tags.Add(GitStatus.Display);
             return tags.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         }
