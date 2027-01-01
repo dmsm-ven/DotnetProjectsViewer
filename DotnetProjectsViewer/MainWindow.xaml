@@ -396,6 +396,43 @@
                                                         </ui:Badge>
                                                     </Border>
 
+                                                    <Border Padding="7,4" Margin="0,0,6,0" CornerRadius="4"
+                                                            VerticalAlignment="Center">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="#FFE87500" />
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasProjects}" Value="False">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding HasApplicationIcon}" Value="True">
+                                                                        <Setter Property="Background" Value="#FF72996A" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <ui:Badge Background="Transparent" Foreground="White" Padding="0">
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <ui:SymbolIcon Symbol="Image24" Width="13" Height="13" Margin="0,0,5,0" Foreground="White" />
+                                                                <TextBlock Margin="0,0,4,0" FontSize="12" FontWeight="Bold" VerticalAlignment="Center">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Text" Value="✕" />
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding HasApplicationIcon}" Value="True">
+                                                                                    <Setter Property="Text" Value="✓" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                                <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center"
+                                                                           Text="{Binding ApplicationIconDisplay}" />
+                                                            </StackPanel>
+                                                        </ui:Badge>
+                                                    </Border>
+
                                                     <Border Padding="7,4" Margin="0,0,8,0" CornerRadius="4"
                                                             VerticalAlignment="Center"
                                                             ToolTip="{Binding GitStatus.Details}">
@@ -413,6 +450,18 @@
                                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                                 <Path Width="13" Height="13" Margin="0,0,5,0" Stretch="Uniform"
                                                                       Fill="White" Data="{StaticResource GitHubMarkGeometry}" />
+                                                                <TextBlock Margin="0,0,4,0" FontSize="12" FontWeight="Bold" VerticalAlignment="Center">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Text" Value="✕" />
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding GitStatus.IsSuccess}" Value="True">
+                                                                                    <Setter Property="Text" Value="✓" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
                                                                 <ui:ProgressRing Width="15" Height="15" Margin="0,0,5,0"
                                                                                  IsIndeterminate="True"
                                                                                  Visibility="{Binding IsGitStatusLoading, Converter={StaticResource BooleanToVisibilityConverter}}"
@@ -423,6 +472,11 @@
                                                         </ui:Badge>
                                                     </Border>
 
+                                                    <TextBlock Margin="0,0,10,0"
+                                                               VerticalAlignment="Center"
+                                                               FontSize="12"
+                                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                               Text="{Binding LastGitCommitDateDisplay}" />
                                                     <TextBlock VerticalAlignment="Center"
                                                                FontSize="12"
                                                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
