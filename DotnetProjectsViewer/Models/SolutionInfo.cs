@@ -14,6 +14,17 @@ public sealed record SolutionInfo(
 
     public bool IsGitStatusLoading { get; init; } = true;
 
+    public DateTimeOffset? LastGitCommitDate { get; init; }
+
+    public string LastGitCommitDateDisplay =>
+        LastGitCommitDate?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? string.Empty;
+
+    public bool HasApplicationIcon => Projects.Any(project =>
+        !string.IsNullOrWhiteSpace(project.IconPath));
+
+    public string ApplicationIconDisplay =>
+        HasApplicationIcon ? "Icon available" : "Icon missing";
+
     public bool IsDetailsLoading { get; init; } = true;
 
     public string? DetailsError { get; init; }
@@ -121,6 +132,7 @@ public sealed record SolutionInfo(
             }
 
             tags.Add(SolutionFormat);
+            tags.Add(HasApplicationIcon ? "Icon available" : "Icon missing");
             tags.Add(GitStatus.Display);
             return tags.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         }
