@@ -19,6 +19,14 @@ public sealed class DotnetVersionService(
     public async Task<DotnetVersionInfo> GetLatestAsync(
         CancellationToken cancellationToken = default)
     {
+        DotnetVersionInfo? cached = await GetCachedAsync(cancellationToken);
+
+        if (cached is not null &&
+            cached.RetrievedAtUtc.ToLocalTime().Date == DateTime.Now.Date)
+        {
+            return cached;
+        }
+
         try
         {
             DotnetVersionInfo latest = await FetchLatestAsync(cancellationToken);
@@ -27,15 +35,18 @@ public sealed class DotnetVersionService(
         }
         catch (HttpRequestException)
         {
-            return await GetCachedOrThrowAsync(cancellationToken);
+            return cached ?? throw new InvalidOperationException(
+                "The latest .NET version could not be retrieved and no cached version is available.");
         }
         catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            return await GetCachedOrThrowAsync(cancellationToken);
+            return cached ?? throw new InvalidOperationException(
+                "The latest .NET version could not be retrieved and no cached version is available.");
         }
         catch (JsonException)
         {
-            return await GetCachedOrThrowAsync(cancellationToken);
+            return cached ?? throw new InvalidOperationException(
+                "The latest .NET version could not be retrieved and no cached version is available.");
         }
     }
 
@@ -135,7 +146,7 @@ public sealed class DotnetVersionService(
             cancellationToken: cancellationToken));
     }
 
-    private async Task<DotnetVersionInfo> GetCachedOrThrowAsync(
+    private async Task<DotnetVersionInfo?> GetCachedAsync(
         CancellationToken cancellationToken)
     {
         await using var connection = CreateConnection();
@@ -160,8 +171,7 @@ public sealed class DotnetVersionService(
             }
         }
 
-        throw new InvalidOperationException(
-            "The latest .NET version could not be retrieved and no cached version is available.");
+        return null;
     }
 
     private SqliteConnection CreateConnection() =>
